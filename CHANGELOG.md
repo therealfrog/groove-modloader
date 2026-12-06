@@ -1,8 +1,19 @@
 # Changelog
 
-## 1.2.1 (2026-12-05)
-- The game opens on its own dark blue instead of the Godot logo (set in the `override.cfg`
-  the installer writes; uninstalling brings the logo back).
+## 1.3.0 (2026-12-05)
+- Mods can add splash screens: `splashscreens/opening.png` (while the game opens) and
+  `splashscreens/loading.png` (while a level loads). Both are needed. Pick them in the Mods
+  panel under Splash screens; the opening picture is used from the next start.
+- A mod can have characters, splash screens, or both. `"characters"` is the new name for
+  `"bikes"` in settings.json (the old name still works).
+- New folder layout: `characters/models/`, `characters/trails/` and `splashscreens/`. Mods with
+  the 1.1 layout (`models/`, `trails/`) still work.
+- No Godot logo: the game opens on dark blue, or on a mod's opening picture. Uninstalling brings
+  the Godot logo back.
+- Loading screen: while a ride loads, and going back to the menu, a picture is shown with
+  "Loading" and a ring chasing its tail, instead of a frozen screen.
+- New example mod: Night Ride (splash screens only). The Horse uses the new layout.
+- Template: new layout, a splashscreens folder, and settings for a mod with only splash screens.
 
 ## 1.2.0 (2026-12-05)
 - Mod template, a separate download (GrooveModTemplate): a mod with the standard settings filled

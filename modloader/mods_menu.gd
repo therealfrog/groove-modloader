@@ -135,12 +135,21 @@ func _refresh() -> void:
 		return
 	for c in _body.get_children():
 		c.queue_free()
-	_section("Bike")
-	_choice("The game's own bike", "Fat bike in the snow, city bike everywhere else", "")
+	_section("Character")
+	_choice("The game's own bike", "Fat bike in the snow, city bike everywhere else", loader.selected == "", func() -> void: loader.select(""))
 	for b in loader.bikes:
 		var where: String = {"all": "every scene", "not_snow": "every scene but the snow", "snow": "the snow only"}[b.scenes]
 		var mod := _mod_of(b.mod_id)
-		_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], b.key)
+		var key: String = b.key
+		_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], loader.selected == key, func() -> void: loader.select(key))
+	# Splash screens: the picture while the game opens and while a level loads.
+	if not loader.splashes.is_empty():
+		_section("Splash screens")
+		var now: String = loader.current_splash().get("key", "")
+		_choice("Plain", "Dark blue, no picture", now == "", func() -> void: loader.select_splash(""))
+		for sp in loader.splashes:
+			var id: String = sp.key
+			_choice(sp.name, "While the game opens (from the next start) and while levels load", now == id, func() -> void: loader.select_splash(id))
 	_section("Installed mods")
 	if loader.mods.is_empty():
 		_label(_body, "No mods yet. Put a mod's .zip file in the mods folder, then press Reload.", 15, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -161,10 +170,9 @@ func _section(text: String) -> void:
 		_label(_body, text.to_upper(), 13, 700, CYAN)
 
 
-## One bike to pick: a card with a round marker, the name and a line about it.
+## One thing to pick (a bike, a set of splash screens): a card with a round marker, the name and a line about it.
 ## The whole card is the button; the one being ridden is lit in cyan.
-func _choice(title: String, sub: String, key: String) -> void:
-	var on: bool = loader.selected == key
+func _choice(title: String, sub: String, on: bool, pick: Callable) -> void:
 	var p := _make_panel(_body, 12)
 	if on:
 		if p.has_method("set_tint"):          # the game's glass panel
@@ -194,7 +202,7 @@ func _choice(title: String, sub: String, key: String) -> void:
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			loader.select(key))
+			pick.call())
 	p.mouse_entered.connect(func() -> void: p.modulate = Color(1.15, 1.15, 1.2))
 	p.mouse_exited.connect(func() -> void: p.modulate = Color.WHITE)
 

@@ -1,0 +1,16 @@
+OPTIONAL. Want your mod to change the pictures the game shows while it is
+busy? Put TWO pictures in this folder, with exactly these names:
+
+  opening.png    shown while the game is opening
+  loading.png    shown while a level is loading (with "Loading" and a
+                 spinning ring on top, near the bottom)
+
+- .png, .jpg, .jpeg and .webp all work (opening.jpg is fine too).
+- You need BOTH. One picture alone is an error. They can be the same picture
+  saved twice, or two different ones.
+- Make them wide, like a TV screen: 1920 x 1080 pixels is perfect.
+- Keep the bottom middle of loading.png calm: that is where the ring goes.
+- That is all. No setting to write: the mod loader finds them by name.
+
+No pictures here = your mod has no splash screens.
+You can delete this text file.

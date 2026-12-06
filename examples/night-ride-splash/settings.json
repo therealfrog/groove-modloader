@@ -1,0 +1,8 @@
+{
+  "id": "therealfrog.night-ride-splash",
+  "name": "Night Ride",
+  "version": "1.0.0",
+  "author": "TheRealFrog",
+  "description": "Splash screens: a night ride toward the mountains, shown while the game opens and while levels load.",
+  "loader_version": ">=1.3.0"
+}

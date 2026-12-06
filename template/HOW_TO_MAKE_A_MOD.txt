@@ -2,12 +2,20 @@
   GROOVE MOD TEMPLATE  -  how to make your own mod
 ==============================================================================
 
-A Groove mod swaps the bike for something else: a horse, a dragon, a different
-bike. This folder is a mod with the boring parts already filled in. The parts
+A Groove mod can bring two kinds of things:
+
+  CHARACTERS       something to ride instead of the bike: a horse, a dragon,
+                   a different bike.
+  SPLASH SCREENS   the pictures the game shows while it opens and while a
+                   level loads.
+
+Your mod can have characters, or splash screens, or both. You choose.
+
+This folder is a mod with the boring parts already filled in. The parts
 only YOU can know (its name, your name, your model) are left EMPTY, like
 this:   "name": ""   You type between the quotes:   "name": "Dragon"
 
-You need the Groove Mod Loader installed in your game first (1.2.0 or newer).
+You need the Groove Mod Loader installed in your game first (1.3.0 or newer).
 
 
 WHAT IS IN THIS FOLDER
@@ -17,21 +25,42 @@ WHAT IS IN THIS FOLDER
   my-mod/                    YOUR MOD. Everything in here goes in the zip.
     settings.json            the settings: name, speeds, where the rider sits
     load.txt                 the switch: load this mod, or not yet
-    models/                  your 3D model goes here
-    trails/                  (optional) a picture of the prints it leaves
+    characters/              everything for the thing you ride
+      models/                  your 3D model goes here
+      trails/                  (optional) a picture of the prints it leaves
+    splashscreens/           (optional) your opening and loading pictures
     CREDITS.txt              who made what
   extras/                    helpers. These do NOT go in the zip.
-    settings-for-a-bike.json     use this instead if your mod has wheels
-    optional-trail-part.json     extra trail settings, only if you want them
-    make-zip-windows.bat         double-click: makes my-mod.zip for you
-    make-zip-mac-linux.sh        the same for Mac and Linux
+    settings-for-a-bike-with-wheels.json     use this if your character has wheels
+    settings-for-just-splash-screens.json    use this if you ONLY want splash screens
+    optional-trail-part.json                 extra trail settings, only if you want them
+    make-zip-windows.bat                     double-click: makes my-mod.zip for you
+    make-zip-mac-linux.sh                    the same for Mac and Linux
+
+
+WHICH KIND OF MOD ARE YOU MAKING?
+---------------------------------
+
+  A CHARACTER             Follow the 7 steps below. Leave the splashscreens
+                          folder alone (or delete it).
+
+  JUST SPLASH SCREENS     1. Copy extras/settings-for-just-splash-screens.json
+                             over my-mod/settings.json (so it replaces it).
+                          2. Delete the my-mod/characters folder.
+                          3. Put your two pictures in my-mod/splashscreens/
+                             (see SPLASH SCREENS further down).
+                          4. Fill in the empty "" lines, then do steps 4 to 7
+                             below. You pick it under "Splash screens".
+
+  BOTH                    Follow the 7 steps, and also put your two pictures
+                          in my-mod/splashscreens/
 
 
 THE 7 STEPS
 -----------
 
 1. PUT YOUR MODEL IN
-   Copy your model into  my-mod/models/
+   Copy your model into  my-mod/characters/models/
    It has to be a .glb or .gltf file.
 
 2. OPEN  my-mod/settings.json  in any text editor (Notepad works).
@@ -53,7 +82,8 @@ THE 7 STEPS
    In the game: Mods button -> "Open mods folder". Drop the zip in.
    It must stay a zip. Loose folders are not read.
 
-7. PRESS "Reload" IN THE MODS PANEL and pick your mod under "Bike".
+7. PRESS "Reload" IN THE MODS PANEL and pick your mod under "Character"
+   (splash screens are under "Splash screens").
 
 
 THE LOAD SWITCH (load.txt)
@@ -88,14 +118,16 @@ About the mod (top of the file):
   "description"   FILL IN. One or two sentences about the mod.
   "loader_version"  Leave it. It says which mod loader the mod needs.
 
-About the thing you ride (inside "bikes"):
+About the thing you ride (inside "characters"):
 
   "id"            FILL IN. Short name, same letter rules: "dragon"
-  "name"          FILL IN. The name in the bike picker.
+  "name"          FILL IN. The name in the character picker.
   "kind"          "mount" = anything that walks or runs (already filled in).
                   "bike"  = wheels and pedals. For a bike, copy
-                  extras/settings-for-a-bike.json over settings.json instead.
-  "model"         FILL IN. Your model file: "models/dragon.glb"
+                  extras/settings-for-a-bike-with-wheels.json over settings.json
+                  instead.
+  "model"         FILL IN. Your model file:
+                  "characters/models/dragon.glb"
   "scenes"        "all" = every map. "not_snow" = every map but the snow.
                   "snow" = only the snow.
   "cel_shade"     true = the game's cartoon shading. Leave it.
@@ -142,7 +174,7 @@ How it moves (inside "animations"):
 TRAILS (OPTIONAL)
 -----------------
 
-Put one .svg or .png picture in  my-mod/trails/  and your mod leaves that
+Put one .svg or .png picture in  my-mod/characters/trails/  and your mod leaves that
 print on the ground wherever a foot lands, with a puff of dust. You do not
 have to write any setting for it.
 
@@ -153,14 +185,36 @@ extras/optional-trail-part.json and copy its "trail" part into settings.json,
 right after the "stop_below_kmh" line (put a comma after 0.8 first).
 
 
+SPLASH SCREENS (OPTIONAL)
+-------------------------
+
+Put two pictures in  my-mod/splashscreens/  with exactly these names:
+
+  opening.png    shown while the game is opening (instead of a logo)
+  loading.png    shown while a level is loading, with the word "Loading"
+                 and a spinning ring near the bottom
+
+.png, .jpg, .jpeg and .webp all work. You need BOTH pictures: with only one,
+the mod does not load and the Mods panel tells you which one is missing.
+They can be the same picture saved twice.
+
+Make them wide like a TV screen (1920 x 1080 pixels is perfect), and keep
+the bottom middle of loading.png calm, because the ring sits there.
+
+No setting to write: the mod loader finds them by name. In the game you
+pick them in the Mods panel under "Splash screens". The opening picture is
+used from the NEXT time the game starts.
+
+
 BEFORE YOU SHARE IT
 -------------------
 
 - Fill in CREDITS.txt. If someone else made the model, say who and check its
   licence lets you share it.
-- Delete the two PUT_YOUR_..._HERE.txt notes if you like (they do no harm).
+- Delete the PUT_YOUR_..._HERE.txt notes if you like (they do no harm).
 - Send people the zip. They drop it in their mods folder and press Reload.
 
-A full working example is the Horse mod that comes with the mod loader.
+Two full working examples come with the mod loader: the Horse mod (a
+character) and the Night Ride mod (just splash screens).
 Every setting there is, is listed in docs/MAKING_MODS.md on the mod loader's
 GitHub page.

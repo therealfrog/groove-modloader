@@ -1,9 +1,15 @@
 # Groove Mod Loader
 
 Adds mods to [Groove](https://github.com/bobbymarko/groove), the indoor-cycling game.
-Mods add **custom bikes**: real bikes with wheels and pedals, or **mounts** like a horse
+Mods add **characters**: real bikes with wheels and pedals, or **mounts** like a horse
 that walks when you ride slowly and gallops when you ride fast. They can leave their own
 **trail**: a picture stamped on the ground where each hoof lands, with dust from the hooves.
+Mods can also add **splash screens**: the picture the game opens with and the picture shown
+while a level loads. A mod can bring characters, splash screens, or both.
+
+With the loader installed the game no longer opens on the Godot logo, and a level that is
+loading shows a loading screen (a picture, "Loading" and a ring chasing its tail) instead of
+a frozen screen.
 
 It is a separate download and changes no game file. Uninstalling puts Groove back
 exactly as it was.
@@ -16,7 +22,7 @@ exactly as it was.
 
 ## Install
 
-1. Download `GrooveModLoader-1.2.1.zip` from [Releases](../../releases) and unzip it anywhere.
+1. Download `GrooveModLoader-1.3.0.zip` from [Releases](../../releases) and unzip it anywhere.
 2. Install:
    - **Windows:** double-click **Install.bat** and pick the folder Groove is in (the one
      with `Groove.exe`). Unzipped inside the Groove folder, it finds the game by itself.
@@ -50,7 +56,9 @@ in that folder, as on Windows.
 ## Use
 
 - **MODS** on the home screen opens the panel.
-- Under **BIKE**, pick what you ride. *The game's own bike* puts things back to normal.
+- Under **CHARACTER**, pick what you ride. *The game's own bike* puts things back to normal.
+- Under **SPLASH SCREENS**, pick a mod's pictures, or *Plain* for dark blue. The opening picture
+  changes from the next time the game starts.
 - Under **INSTALLED MODS**, switch mods on and off and see any problems a mod has.
 - **Open mods folder** shows where mods go. Drop a mod's **.zip** in, press **Reload**.
 
@@ -64,8 +72,11 @@ reinstall brings them back).
 ## Making mods
 
 See [docs/MAKING_MODS.md](docs/MAKING_MODS.md): a mod is a .zip with a `settings.json`
-file and folders for its models and trails. Everything the rider needs (where to sit, how far to lean, where
-the hands and feet go) is in `settings.json`. [examples/horse](examples/horse) is a full example.
+file, a `characters` folder (models and trails) and/or a `splashscreens` folder (two pictures).
+Everything the rider needs (where to sit, how far to lean, where the hands and feet go) is in
+`settings.json`. Two full examples: [examples/horse](examples/horse) (a character) and
+[examples/night-ride-splash](examples/night-ride-splash) (just splash screens). Both are installed
+with the loader.
 
 The quick way: download **GrooveModTemplate** from [Releases](../../releases). It is a mod with
 most things filled in and a plain how-to text file; change a few lines, add your model, zip it.

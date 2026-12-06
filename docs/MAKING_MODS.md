@@ -4,25 +4,36 @@ In a hurry? The [template](../template) folder (the GrooveModTemplate download o
 Releases page) is a mod with most of this filled in, with a plain how-to text file.
 
 A mod is one **.zip file** in Groove's `mods` folder. It has to be a zip: loose folders
-are not read. Inside, everything has its place:
+are not read. A mod can bring **characters** (things to ride), **splash screens** (the pictures
+shown while the game opens and while a level loads), or both. Inside, everything has its place:
 
 ```
 mods/
   my-horse.zip
     settings.json        what the mod is, the speeds, everything the rider needs
-    models/              3D models (.glb or .gltf)
-      horse.glb
-    trails/              trail pictures (.svg or .png)
-      hoofprint.svg
+    load.txt             optional switch: load = yes / load = no
+    characters/          only if the mod has characters
+      models/              3D models (.glb or .gltf)
+        horse.glb
+      trails/              trail pictures (.svg or .png)
+        hoofprint.svg
+    splashscreens/       only if the mod has splash screens
+      opening.png          while the game opens
+      loading.png          while a level loads
     CREDITS.txt          who made what (recommended)
 ```
+
+Leave out the folder you do not use: a character mod has no `splashscreens`, a splash-screen mod
+has no `characters` (and no `"characters"` in `settings.json`). A mod with neither is an error.
+(Mods made for 1.1 and 1.2, with `models/` and `trails/` at the top and `"bikes"` in the
+settings, still work.)
 
 Optional: a `load.txt` beside `settings.json` with the line `load = no` keeps the mod from
 loading while you build it (`load = yes`, or no file, loads it). A mod that should load but has
 mistakes is not loaded: the Mods panel opens by itself and lists what to fix.
 
 `settings.json` may sit at the top of the zip or inside one folder in it. File names in
-it start from where `settings.json` is, like `"models/horse.glb"`. To share a mod, zip
+it start from where `settings.json` is, like `"characters/models/horse.glb"`. To share a mod, zip
 those files and send the zip; people drop it in their mods folder and press Reload.
 (`mod.json`, the settings file's first name, still works.)
 
@@ -48,8 +59,8 @@ Speeds are in km/h. Angles are in degrees.
   "version": "1.0.0",
   "author": "Your name",
   "description": "One or two sentences for the Mods panel.",
-  "loader_version": ">=1.0.0",
-  "bikes": [ { ...one bike, see below... } ]
+  "loader_version": ">=1.3.0",
+  "characters": [ { ...one character, see below... } ]
 }
 ```
 
@@ -58,16 +69,16 @@ Speeds are in km/h. Angles are in degrees.
 | `id` | yes | Unique id: lower-case letters, digits, `.` `_` `-`. Put your name first. |
 | `name`, `version`, `author`, `description` | no | Shown in the Mods panel. |
 | `loader_version` | no | The loader versions this mod works with, like `>=1.0.0`. |
-| `bikes` | yes | One or more bikes (a mod can add several). |
+| `characters` | for characters | One or more things to ride (a mod can add several). `bikes` is the old name and still works. Leave it out in a mod that only has splash screens. |
 
-### A bike
+### A character
 
 | Field | Default | What it is |
 |---|---|---|
 | `id` | needed | Unique inside the mod. |
 | `name` | the id | Shown in the bike picker. |
 | `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon, robot). |
-| `model` | needed | The model file, like `"models/horse.glb"`. |
+| `model` | needed | The model file, like `"characters/models/horse.glb"`. |
 | `scenes` | `"all"` | `"all"`, `"not_snow"` (the game's fat bike stays in the snow) or `"snow"`. |
 | `transform.scale` | `1` | A number, or `[x, y, z]`. |
 | `transform.rotation_degrees` | `[0,0,0]` | Turn the model so its front faces +Z. A model facing +X needs `[0, -90, 0]`. |
@@ -120,8 +131,8 @@ The names are the model's animation names (any upper/lower case).
 ### Trails
 
 A trail is one picture stamped flat on the ground again and again: a hoofprint, a paw, a
-tyre tread. **It works by itself:** put one `.svg` (or `.png`) in the mod's `trails`
-folder and the loader
+tyre tread. **It works by itself:** put one `.svg` (or `.png`) in the mod's
+`characters/trails` folder and the loader
 
 - stamps it where each foot comes down (mounts) or every half metre under the rear wheel (bikes),
 - finds the feet from the model (its lowest end bones: a horse's four hooves),
@@ -135,7 +146,7 @@ Only if you want something different, add a `"trail"` part to the bike in `setti
 
 ```json
 "trail": {
-  "image": "trails/hoofprint.svg",
+  "image": "characters/trails/hoofprint.svg",
   "size": [0.2, 0.2],
   "placement": "footfall",
   "feet": [ { "bone": "tripo::0_Left_Limb_2", "offset": [0, 0, 0.05] } ],
@@ -145,7 +156,7 @@ Only if you want something different, add a `"trail"` part to the bike in `setti
 
 | Field | Default | What it is |
 |---|---|---|
-| `image` | the first picture in `trails/` | Which picture to stamp. |
+| `image` | the first picture in `characters/trails/` | Which picture to stamp. |
 | `size` | `[0.2, 0.2]` | Width and length of one stamp, in metres. |
 | `placement` | `footfall` for mounts, `distance` for bikes | `footfall`: one stamp each time a foot comes down. `distance`: one every `every_m` metres. |
 | `feet` | found from the model | For `footfall`: the bone of each foot, and an `offset` (rider space) from the bone to where the print goes. For `distance`: just `offset`s, the spots under the bike that leave stamps (default: under the rear wheel). |
@@ -155,6 +166,29 @@ Only if you want something different, add a `"trail"` part to the bike in `setti
 | `opacity` | `0.85` | How solid the stamps are (0 to 1). |
 | `dust` | `feet` | `feet`: a puff at each stamp. `game`: the game's own stream behind the rear wheel. `none`. |
 | `hide_game_trail` | `true` | Hides the game's own tyre line. |
+
+## Splash screens
+
+Two pictures in the mod's `splashscreens` folder, found by name:
+
+| File | Shown |
+|---|---|
+| `opening.png` | While the game opens, in place of the Godot logo. |
+| `loading.png` | While a level loads (and going back to the menu), with "Loading" and a spinning ring near the bottom. |
+
+- `.png`, `.jpg`, `.jpeg` and `.webp` all work.
+- **Both are needed.** A mod with only one of them is not loaded, and the Mods panel says which
+  is missing. They may be the same picture saved twice.
+- 16:9 is best (1920 x 1080). Each picture is scaled to cover the whole window, so the edges can
+  be cut off on other screen shapes; keep the important part in the middle, and keep the bottom
+  middle of `loading.png` calm for the ring.
+- Nothing to write in `settings.json`. Only if the pictures have other names or places:
+  `"splashscreens": { "opening": "pictures/a.png", "loading": "pictures/b.png" }`.
+
+The player picks a mod's splash screens in the Mods panel under **Splash screens** (*Plain* is
+dark blue with no picture). The opening picture is used from the next start of the game, because
+the game reads it before any mod is loaded. A mod with only splash screens needs just `id`,
+`name` and `author` in its `settings.json`; see [examples/night-ride-splash](../examples/night-ride-splash).
 
 ## Making the model
 

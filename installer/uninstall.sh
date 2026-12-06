@@ -31,7 +31,7 @@ ok "Loader removed"
 
 # 3. Its files in Groove's save folder (unpacked zips, the bike choice, the log).
 while IFS= read -r ud; do
-  rm -rf "$ud/mod_loader_zips" "$ud/mod_loader.cfg" "$ud/mod_loader.log"
+  rm -rf "$ud/mod_loader_zips" "$ud/mod_loader.cfg" "$ud/mod_loader.log" "$ud/mod_loader_boot_splash.png"
 done < <(user_dirs)
 ok "Loader settings and cache cleared"
 

@@ -26,7 +26,7 @@ try {
 
     # 3. The loader's own files in Groove's save folder (unpacked zips, the bike choice, the log).
     foreach ($ud in @((Join-Path $env:APPDATA 'Groove'), (Join-Path $env:APPDATA 'Godot\app_userdata\Groove'))) {
-        foreach ($f in @('mod_loader_zips', 'mod_loader.cfg', 'mod_loader.log')) {
+        foreach ($f in @('mod_loader_zips', 'mod_loader.cfg', 'mod_loader.log', 'mod_loader_boot_splash.png')) {
             $p = Join-Path $ud $f
             if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force }
         }

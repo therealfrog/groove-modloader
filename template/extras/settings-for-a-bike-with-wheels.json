@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "author": "",
   "description": "",
-  "loader_version": ">=1.2.0",
-  "bikes": [
+  "loader_version": ">=1.3.0",
+  "characters": [
     {
       "id": "",
       "name": "",

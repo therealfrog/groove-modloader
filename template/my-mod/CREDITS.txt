@@ -1,10 +1,12 @@
 CREDITS
 
-Mod made by:      
-Model made by:    
-Model licence:    
-Trail picture by: 
+Mod made by:        
+Model made by:      
+Model licence:      
+Trail picture by:   
+Splash pictures by: 
 
-Fill in every line above (model = who made the 3D model and a link to where
-it came from; licence = for example CC BY 4.0). If you did not make the model yourself, you MUST say
-who did and follow its licence, or you are not allowed to share the mod.
+Fill in the lines for what your mod has (model = who made the 3D model and a
+link to where it came from; licence = for example CC BY 4.0). If you did not
+make something yourself, you MUST say who did and follow its licence, or you
+are not allowed to share the mod.

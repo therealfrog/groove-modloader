@@ -5,7 +5,7 @@ extends Node
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.2.1"
+const VERSION := "1.3.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -20,11 +20,15 @@ var mods: Array = []             ## every mod found, broken ones too (see "error
 var bikes: Array = []            ## every bike of every working, enabled mod
 var problems := 0                ## mods that were asked to load but have errors
 var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
+var splashes: Array = []         ## every working, enabled mod's splash screens: {key, name, opening, loading}
+var splash := AUTO               ## the chosen splash mod's id, "" for plain, or AUTO (never chosen: the first there is)
+const AUTO := "*"
 var disabled := {}               ## mod id -> true for mods switched off in the panel
 var _models := {}                ## model path -> GLTFState, so a ride reloads fast
 var _log_file: FileAccess
 var _Manifest: GDScript
 var _Controller: GDScript
+var _loading: Node               ## the loading screen (loading_screen.gd)
 
 
 func _enter_tree() -> void:
@@ -45,6 +49,72 @@ func _ready() -> void:
 	var menu: Node = load(here.path_join("mods_menu.gd")).new()
 	menu.loader = self
 	add_child(menu)
+	_loading = load(here.path_join("loading_screen.gd")).new()
+	_loading.loader = self
+	add_child(_loading)
+	_sync_boot_splash()
+
+
+## The picture shown while the game opens. Godot reads it from override.cfg
+## before any script runs, so the loader keeps that file in step with the mods
+## chosen mod's "opening" splash picture: the game opens on it from the next
+## start; with none, on plain dark blue. (Never the Godot logo.)
+const BOOT_PICTURE := "user://mod_loader_boot_splash.png"
+var _boot_source := ""
+const BOOT_COLOUR := "boot_splash/bg_color=Color(0, 0.047, 0.094, 1)"
+
+func _sync_boot_splash() -> void:
+	var nl := char(10)
+	var cfg := ""
+	for dir in [OS.get_executable_path().get_base_dir(), ProjectSettings.globalize_path("res://")]:
+		var c: String = dir.path_join("override.cfg")
+		if FileAccess.file_exists(c) and FileAccess.get_file_as_string(c).contains("GrooveModLoader="):
+			cfg = c
+			break
+	if cfg == "":
+		return
+	var want := PackedStringArray(["[application]", "boot_splash/show_image=false", BOOT_COLOUR, ""])
+	var source: String = current_splash().get("opening", "")
+	if source != "":
+		# Godot wants a PNG; whatever picture the mod brings is saved as one.
+		var boot := ProjectSettings.globalize_path(BOOT_PICTURE)
+		if _boot_source != source or not FileAccess.file_exists(boot):
+			_boot_source = source
+			var img := Image.new()
+			if img.load(source) != OK or img.save_png(boot) != OK:
+				log_line("Could not read the splash picture %s." % source)
+				source = ""
+		if source != "":
+			want = PackedStringArray(["[application]", "boot_splash/show_image=true", 'boot_splash/image="%s"' % boot,
+				"boot_splash/fullsize=true", "boot_splash/stretch_mode=4", BOOT_COLOUR, ""])
+	var text := FileAccess.get_file_as_string(cfg)
+	var crlf := char(13) + nl
+	var eol := crlf if text.contains(crlf) else nl
+	var lines := text.replace(crlf, nl).split(nl)
+	# Our block runs from the ">>> Groove Mod Loader" line to its [autoload] line.
+	var start := -1
+	var stop := -1
+	for i in lines.size():
+		if start < 0 and lines[i].begins_with("; >>> Groove Mod Loader"):
+			start = i
+		elif start >= 0 and lines[i].strip_edges() == "[autoload]":
+			stop = i
+			break
+	if start < 0 or stop < 0:
+		return
+	var out := PackedStringArray()
+	out.append_array(lines.slice(0, start + 1))
+	out.append_array(want)
+	out.append_array(lines.slice(stop))
+	var fresh := eol.join(out)
+	if fresh == text:
+		return
+	var f := FileAccess.open(cfg, FileAccess.WRITE)
+	if f == null:
+		log_line("Could not update %s for the splash picture." % cfg)
+		return
+	f.store_string(fresh)
+	log_line("Opening picture %s; the game opens with it from the next start." % ("set to " + source if source != "" else "removed"))
 
 
 func log_line(text: String) -> void:
@@ -58,6 +128,7 @@ func log_line(text: String) -> void:
 func scan() -> void:
 	mods.clear()
 	bikes.clear()
+	splashes.clear()
 	_models.clear()
 	DirAccess.make_dir_recursive_absolute(mods_dir)
 	var found := []   # [zip name, unpacked folder with settings.json]; every mod is one .zip
@@ -88,14 +159,24 @@ func scan() -> void:
 			if not mod.get("hold", false):
 				problems += 1
 			continue
-		log_line("Found %s %s by %s (%d bike%s)%s" % [mod.name, mod.version, mod.author, mod.bikes.size(),
-			"" if mod.bikes.size() == 1 else "s", " - its load.txt says load = no" if mod.get("hold", false) else ("" if mod.enabled else " - switched off")])
+		var has := PackedStringArray()
+		if not mod.bikes.is_empty():
+			has.append("%d character%s" % [mod.bikes.size(), "" if mod.bikes.size() == 1 else "s"])
+		if not mod.splash.is_empty():
+			has.append("splash screens")
+		log_line("Found %s %s by %s (%s)%s" % [mod.name, mod.version, mod.author, ", ".join(has),
+			" - its load.txt says load = no" if mod.get("hold", false) else ("" if mod.enabled else " - switched off")])
+		if mod.enabled and not mod.get("hold", false) and not mod.splash.is_empty():
+			splashes.append({"key": mod.id, "name": mod.name, "opening": mod.splash.opening, "loading": mod.splash.loading})
 		if mod.enabled and not mod.get("hold", false):
 			bikes.append_array(mod.bikes)
 	if selected != "" and get_bike(selected).is_empty():
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)
 		selected = ""
 	mods_changed.emit()
+	if _loading:
+		_loading.reset()
+		_sync_boot_splash()
 
 
 ## Unpack a zipped mod into the cache and return the folder holding its
@@ -157,6 +238,26 @@ func select(key: String) -> void:
 	selection_changed.emit()
 
 
+## The splash screens in use ({key, name, opening, loading}), or {} for plain dark blue.
+func current_splash() -> Dictionary:
+	if splash == AUTO:
+		return splashes[0] if not splashes.is_empty() else {}
+	for s in splashes:
+		if s.key == splash:
+			return s
+	return {}
+
+
+## Pick a mod's splash screens by its id; "" for none.
+func select_splash(key: String) -> void:
+	splash = key
+	_save_settings()
+	log_line("Splash screens: %s" % (key if key != "" else "none"))
+	_loading.reset()
+	_sync_boot_splash()
+	selection_changed.emit()
+
+
 func set_enabled(mod_id: String, on: bool) -> void:
 	if on:
 		disabled.erase(mod_id)
@@ -206,6 +307,12 @@ func instance_model(bike: Dictionary) -> Node3D:
 
 ## Any node the game adds: when it is the rider, put the chosen bike under it.
 func _on_node_added(node: Node) -> void:
+	# A new screen (the ride, the summary, back to the menu) is about to build
+	# itself, which holds every frame until it is done: cover that with the loading screen.
+	if node.get_parent() == get_tree().root and node is Control and node.scene_file_path != "":
+		# (Not the first screen: the game is still opening then, under the opening splash.)
+		if Engine.get_process_frames() > 10 and _loading:
+			_loading.show_now()
 	if selected == "" or not node is Node3D:
 		return
 	var s := node.get_script() as Script
@@ -239,6 +346,7 @@ func _load_settings() -> void:
 	if cfg.load(SETTINGS) != OK:
 		return
 	selected = str(cfg.get_value("mods", "bike", ""))
+	splash = str(cfg.get_value("mods", "splash", AUTO))
 	for id in cfg.get_value("mods", "disabled", []):
 		disabled[str(id)] = true
 
@@ -246,5 +354,6 @@ func _load_settings() -> void:
 func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("mods", "bike", selected)
+	cfg.set_value("mods", "splash", splash)
 	cfg.set_value("mods", "disabled", disabled.keys())
 	cfg.save(SETTINGS)

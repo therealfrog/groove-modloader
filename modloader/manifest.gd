@@ -11,6 +11,12 @@ const PLACEMENTS := ["footfall", "distance"]
 const DUSTS := ["feet", "game", "none"]
 const ID_CHARS := "abcdefghijklmnopqrstuvwxyz0123456789_.-"
 const LOAD_FILE := "load.txt"
+const PICTURES := ["png", "jpg", "jpeg", "webp"]
+## A mod's two splash pictures: "opening" while the game opens, "loading" while a level loads.
+const SPLASHES := ["opening", "loading"]
+const SPLASH_DIR := "splashscreens"
+## Where a trail picture is looked for when settings.json names none.
+const TRAIL_DIRS := ["characters/trails", "trails"]
 const YES := ["yes", "true", "on", "1"]
 const NO := ["no", "false", "off", "0"]
 
@@ -48,7 +54,7 @@ static func settings_path(dir: String) -> String:
 ## Parse <dir>/settings.json. Returns a mod Dictionary; check its "errors".
 static func read(dir: String, loader_version: String) -> Dictionary:
 	var mod := {"dir": dir, "id": dir.get_file(), "name": dir.get_file(), "version": "?", "author": "?",
-		"description": "", "bikes": [], "errors": [], "warnings": [], "hold": false}
+		"description": "", "bikes": [], "splash": {}, "errors": [], "warnings": [], "hold": false}
 	mod.hold = load_switch(dir, mod) == "no"
 	var path := settings_path(dir)
 	if path == "":
@@ -82,9 +88,14 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 	var needs := _text(d, "loader_version", ">=1.0.0", mod)
 	if not version_ok(loader_version, needs):
 		mod.errors.append("Needs mod loader %s; this is %s. Update the mod loader." % [needs, loader_version])
-	var bikes = d.get("bikes", [])
-	if typeof(bikes) != TYPE_ARRAY or bikes.is_empty():
-		mod.errors.append("\"bikes\" must list at least one bike.")
+	# A mod can bring characters (things to ride), splash screens, or both.
+	mod.splash = _splash(d.get("splashscreens", null), mod)
+	var bikes = d.get("characters", d.get("bikes", []))
+	if typeof(bikes) != TYPE_ARRAY:
+		mod.errors.append("\"characters\" must be a [ ... ] list.")
+		return mod
+	if bikes.is_empty() and mod.splash.is_empty() and mod.errors.is_empty():
+		mod.errors.append("This mod has nothing in it yet. Add a character to \"characters\" in settings.json, or put opening and loading pictures in the splashscreens folder.")
 		return mod
 	var seen := {}
 	for i in bikes.size():
@@ -92,7 +103,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		if b.is_empty():
 			continue
 		if seen.has(b.id):
-			mod.errors.append("Two bikes share the id \"%s\"." % b.id)
+			mod.errors.append("Two characters share the id \"%s\"." % b.id)
 			continue
 		seen[b.id] = true
 		b["key"] = "%s/%s" % [mod.id, b.id]
@@ -102,14 +113,14 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 
 
 static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
-	var where := "bikes[%d]" % i
+	var where := "characters[%d]" % i
 	if typeof(src) != TYPE_DICTIONARY:
 		mod.errors.append("%s must be a { ... } object." % where)
 		return {}
 	var b := {}
 	b.id = str(src.get("id", ""))
 	if b.id == "":
-		mod.errors.append("In \"bikes\", the \"id\" is empty. Type a short name for the thing you ride, like \"horse\".")
+		mod.errors.append("In \"characters\", the \"id\" is empty. Type a short name for the thing you ride, like \"horse\".")
 		return {}
 	if not _is_id(b.id):
 		mod.errors.append("%s: its \"id\" can only have lower-case letters, digits and . _ - (no spaces or capitals)." % where)
@@ -117,7 +128,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	where = "bike \"%s\"" % b.id
 	b.name = str(src.get("name", b.id))
 	if b.name.strip_edges() == "":
-		mod.errors.append("%s: \"name\" is empty. Type the name shown in the bike picker." % where)
+		mod.errors.append("%s: \"name\" is empty. Type the name shown in the character picker." % where)
 		b.name = b.id
 	b.kind = str(src.get("kind", "bike"))
 	if b.kind not in KINDS:
@@ -126,10 +137,10 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
 	if b.model == "":
-		mod.errors.append("%s: \"model\" is empty. Put your .glb file in the models folder and write it here, like \"models/horse.glb\"." % where)
+		mod.errors.append("%s: \"model\" is empty. Put your .glb file in the characters/models folder and write it here, like \"characters/models/horse.glb\"." % where)
 		return {}
 	if not FileAccess.file_exists(model_path):
-		mod.errors.append("%s: model file \"%s\" not found in the mod zip (paths start at settings.json, like \"models/horse.glb\")." % [where, b.model])
+		mod.errors.append("%s: model file \"%s\" not found in the mod zip (paths start at settings.json, like \"characters/models/horse.glb\")." % [where, b.model])
 		return {}
 	if b.model.get_extension().to_lower() not in ["glb", "gltf"]:
 		mod.errors.append("%s: the model must be a .glb or .gltf file." % where)
@@ -215,6 +226,46 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	return b
 
 
+## A mod's splash screens: {"opening": path, "loading": path}, or {} when it
+## has none. Found by name in the splashscreens folder (opening.png,
+## loading.png; jpg and webp too), or named in settings.json. A mod that brings
+## splash screens must bring both.
+static func _splash(src, mod: Dictionary) -> Dictionary:
+	var named := {}
+	if typeof(src) == TYPE_DICTIONARY:
+		named = src
+	elif src != null:
+		mod.warnings.append("\"splashscreens\" must be a { ... } object; looking in the splashscreens folder instead.")
+	var out := {}
+	var missing := []
+	for kind in SPLASHES:
+		var path := ""
+		if named.has(kind) and str(named[kind]) != "":
+			path = mod.dir.path_join(str(named[kind]))
+			if not FileAccess.file_exists(path):
+				mod.errors.append("Splash screen \"%s\": the picture \"%s\" is not in the mod zip." % [kind, named[kind]])
+				continue
+			if path.get_extension().to_lower() not in PICTURES:
+				mod.errors.append("Splash screen \"%s\" must be a .png, .jpg or .webp picture." % kind)
+				continue
+		else:
+			for ext in PICTURES:
+				var p: String = mod.dir.path_join(SPLASH_DIR).path_join("%s.%s" % [kind, ext])
+				if FileAccess.file_exists(p):
+					path = p
+					break
+		if path == "":
+			missing.append(kind)
+		else:
+			out[kind] = path
+	if out.is_empty():
+		return {}
+	if not missing.is_empty():
+		mod.errors.append("Splash screens come as a pair. This mod has no \"%s\" picture: put %s.png in its splashscreens folder (opening = while the game opens, loading = while a level loads)." % [missing[0], missing[0]])
+		return {}
+	return out
+
+
 ## A bike's trail: a picture stamped on the ground where its feet land
 ## ("footfall") or every so many metres ("distance"). {} when it has none.
 ## Nothing has to be written for one: a picture in the mod's "trails" folder is
@@ -229,16 +280,19 @@ static func _trail(t, kind: String, mod: Dictionary, where: String) -> Dictionar
 	var image := str(t.get("image", ""))
 	if image == "":
 		# Automatic: the first picture in the mod's trails folder.
-		var found := []
-		for f in DirAccess.get_files_at(mod.dir.path_join("trails")):
-			if f.get_extension().to_lower() in ["svg", "png"]:
-				found.append(f)
-		if found.is_empty():
+		for folder in TRAIL_DIRS:
+			var found := []
+			for f in DirAccess.get_files_at(mod.dir.path_join(folder)):
+				if f.get_extension().to_lower() in ["svg", "png"]:
+					found.append(f)
+			if not found.is_empty():
+				found.sort()
+				image = folder + "/" + found[0]
+				break
+		if image == "":
 			if not t.is_empty():
 				mod.warnings.append("%s: no \"image\" and no picture in the trails folder; no trail." % where)
 			return {}
-		found.sort()
-		image = "trails/" + found[0]
 	var image_path: String = mod.dir.path_join(image)
 	if image == "" or not FileAccess.file_exists(image_path):
 		mod.warnings.append("%s: image \"%s\" not found in the mod zip; no trail." % [where, image])
