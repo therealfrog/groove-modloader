@@ -27,7 +27,8 @@ try {
     Write-Utf8 (Join-Path $mods '.gdignore') ''
     Write-Host '  [ok] Mods folder ready: mods\' -ForegroundColor Green
 
-    # 3. override.cfg: tells Godot to start the loader with the game.
+    # 3. override.cfg: tells Godot to start the loader with the game, and to open
+    #    on the game's own dark blue instead of the Godot logo.
     $cfg = Join-Path $game 'override.cfg'
     $text = ''
     if (Test-Path -LiteralPath $cfg) {
@@ -36,7 +37,7 @@ try {
         if ($text.Trim() -and -not (Test-Path -LiteralPath $backup)) { Copy-Item -LiteralPath $cfg -Destination $backup }
     }
     $script = (Join-Path $dest 'mod_loader.gd').Replace('\', '/')
-    $block = "$MarkStart`r`n[autoload]`r`nGrooveModLoader=`"*$script`"`r`n$MarkEnd`r`n"
+    $block = "$MarkStart`r`n[application]`r`nboot_splash/show_image=false`r`nboot_splash/bg_color=Color(0, 0.047, 0.094, 1)`r`n`r`n[autoload]`r`nGrooveModLoader=`"*$script`"`r`n$MarkEnd`r`n"
     if ($text.Trim()) { $text = $text.TrimEnd() + "`r`n`r`n" + $block } else { $text = $block }
     Write-Utf8 $cfg $text
     Write-Host '  [ok] Hooked into the game (override.cfg)' -ForegroundColor Green

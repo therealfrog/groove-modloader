@@ -16,7 +16,7 @@ exactly as it was.
 
 ## Install
 
-1. Download `GrooveModLoader-1.2.0.zip` from [Releases](../../releases) and unzip it anywhere.
+1. Download `GrooveModLoader-1.2.1.zip` from [Releases](../../releases) and unzip it anywhere.
 2. Install:
    - **Windows:** double-click **Install.bat** and pick the folder Groove is in (the one
      with `Groove.exe`). Unzipped inside the Groove folder, it finds the game by itself.

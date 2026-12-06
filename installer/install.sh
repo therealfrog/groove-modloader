@@ -31,7 +31,8 @@ mkdir -p "$HOME_DIR/mods"
 : > "$HOME_DIR/mods/.gdignore"
 ok "Mods folder ready: $HOME_DIR/mods"
 
-# 3. override.cfg: tells Godot to start the loader with the game.
+# 3. override.cfg: tells Godot to start the loader with the game, and to open
+#    on the game's own dark blue instead of the Godot logo.
 CFG="$HOOK/override.cfg"
 TEXT=""
 if [ -f "$CFG" ]; then
@@ -40,7 +41,7 @@ if [ -f "$CFG" ]; then
 fi
 {
   if [ -n "$(echo "$TEXT" | tr -d '[:space:]')" ]; then printf '%s\n\n' "$TEXT"; fi
-  printf '%s\n[autoload]\nGrooveModLoader="*%s/modloader/mod_loader.gd"\n%s\n' "$MARK_START" "$HOME_DIR" "$MARK_END"
+  printf '%s\n[application]\nboot_splash/show_image=false\nboot_splash/bg_color=Color(0, 0.047, 0.094, 1)\n\n[autoload]\nGrooveModLoader="*%s/modloader/mod_loader.gd"\n%s\n' "$MARK_START" "$HOME_DIR" "$MARK_END"
 } > "$CFG.tmp" || fail "Could not write $CFG (is Groove in a folder you can change?)"
 mv "$CFG.tmp" "$CFG"
 ok "Hooked into the game (override.cfg)"

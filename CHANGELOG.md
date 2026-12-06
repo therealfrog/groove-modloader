@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-05)
+- The game opens on its own dark blue instead of the Godot logo (set in the `override.cfg`
+  the installer writes; uninstalling brings the logo back).
+
 ## 1.2.0 (2026-12-05)
 - Mod template, a separate download (GrooveModTemplate): a mod with the standard settings filled
   in and the modder's own parts left empty, a how-to text file, a bike version of the settings

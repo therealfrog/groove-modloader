@@ -5,7 +5,7 @@ extends Node
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.2.0"
+const VERSION := "1.2.1"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
