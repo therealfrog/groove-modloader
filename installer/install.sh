@@ -1,27 +1,29 @@
 #!/bin/bash
-# Groove Mod Loader installer for macOS. Double-click Install.command, or:
-#   install.sh [/path/to/Groove.app] [--yes]
+# Groove Mod Loader installer for Mac and Linux: Install.command (Mac) or
+# Install-Linux.sh, or:  install.sh [/path/to/Groove] [--yes]
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
-. "$HERE/mac_common.sh"
+. "$HERE/unix_common.sh"
+PLATFORM=Linux; [ "$SYSTEM" = Darwin ] && PLATFORM=Mac
 GAME=""; YES=0
 for a in "$@"; do case "$a" in --yes|-y) YES=1;; *) GAME="$a";; esac; done
 VERSION=$(sed -n 's/^const VERSION := "\(.*\)"/\1/p' "$ROOT/modloader/mod_loader.gd")
 
-printf '\n  \033[36mGroove Mod Loader %s - installer (Mac)\033[0m\n' "$VERSION"
-info 'Adds a Mods button to Groove. Uninstall.command removes it all.'
+printf '\n  \033[36mGroove Mod Loader %s - installer (%s)\033[0m\n' "$VERSION" "$PLATFORM"
+info "Adds a Mods button to Groove. $UNINSTALL_NAME removes it all."
 echo
 GAME=$(find_groove "$GAME" "install the mod loader") || exit 1
 info "Groove: $GAME"
 HOOK=$(hook_dir "$GAME")
-[ -f "$GAME/project.godot" ] && HOME_DIR="$GAME"    # run from source: everything in the project folder
+# Linux, or run from source: everything in the game's own folder.
+{ [ -f "$GAME/project.godot" ] || [ "$SYSTEM" != Darwin ]; } && HOME_DIR="$GAME"
 
 # 1. The loader's scripts.
 mkdir -p "$HOME_DIR/modloader"
 cp "$ROOT/modloader/"*.gd "$HOME_DIR/modloader/"
 : > "$HOME_DIR/modloader/.gdignore"
-printf 'Groove Mod Loader %s, installed %s.\nRun Uninstall.command to remove it.\n' "$VERSION" "$(date '+%Y-%m-%d %H:%M')" > "$HOME_DIR/modloader/INSTALLED.txt"
+printf 'Groove Mod Loader %s, installed %s.\nRun %s to remove it.\n' "$VERSION" "$(date '+%Y-%m-%d %H:%M')" "$UNINSTALL_NAME" > "$HOME_DIR/modloader/INSTALLED.txt"
 ok "Loader copied to $HOME_DIR/modloader"
 
 # 2. The mods folder.
@@ -58,4 +60,5 @@ done
 echo
 printf '  \033[36mDone! Start Groove and press the MODS button on the home screen.\033[0m\n'
 info "More mods: drop each mod's .zip into $HOME_DIR/mods"
-info "(Groove's own updates replace the app: after one, run Install.command again. Your mods stay.)"
+[ "$SYSTEM" = Darwin ] && info "(Groove's own updates replace the app: after one, run Install.command again. Your mods stay.)"
+true

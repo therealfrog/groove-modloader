@@ -1,17 +1,19 @@
 #!/bin/bash
-# Groove Mod Loader uninstaller for macOS. Double-click Uninstall.command, or:
-#   uninstall.sh [/path/to/Groove.app] [--remove-mods | --keep-mods]
+# Groove Mod Loader uninstaller for Mac and Linux: Uninstall.command (Mac) or
+# Uninstall-Linux.sh, or:  uninstall.sh [/path/to/Groove] [--remove-mods | --keep-mods]
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
-. "$HERE/mac_common.sh"
+ROOT="$(dirname "$HERE")"
+. "$HERE/unix_common.sh"
+PLATFORM=Linux; [ "$SYSTEM" = Darwin ] && PLATFORM=Mac
 GAME=""; MODS=ask
 for a in "$@"; do case "$a" in --remove-mods) MODS=yes;; --keep-mods) MODS=no;; *) GAME="$a";; esac; done
 
-printf '\n  \033[36mGroove Mod Loader - uninstaller (Mac)\033[0m\n\n'
+printf '\n  \033[36mGroove Mod Loader - uninstaller (%s)\033[0m\n\n' "$PLATFORM"
 GAME=$(find_groove "$GAME" "remove the mod loader from") || exit 1
 info "Groove: $GAME"
 HOOK=$(hook_dir "$GAME")
-[ -f "$GAME/project.godot" ] && HOME_DIR="$GAME"
+{ [ -f "$GAME/project.godot" ] || [ "$SYSTEM" != Darwin ]; } && HOME_DIR="$GAME"
 
 # 1. Unhook.
 CFG="$HOOK/override.cfg"
@@ -28,9 +30,9 @@ rm -rf "$HOME_DIR/modloader"
 ok "Loader removed"
 
 # 3. Its files in Groove's save folder (unpacked zips, the bike choice, the log).
-for ud in "$HOME/Library/Application Support/Groove" "$HOME/Library/Application Support/Godot/app_userdata/Groove"; do
+while IFS= read -r ud; do
   rm -rf "$ud/mod_loader_zips" "$ud/mod_loader.cfg" "$ud/mod_loader.log"
-done
+done < <(user_dirs)
 ok "Loader settings and cache cleared"
 
 # 4. The mods: kept unless asked, so a reinstall brings them back.

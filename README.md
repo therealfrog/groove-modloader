@@ -20,6 +20,9 @@ exactly as it was.
    - **Mac:** double-click **Install.command**. It finds `Groove.app` in Applications (or
      asks you to pick it). The first time, macOS may say it is from an unidentified
      developer: right-click **Install.command**, choose **Open**, then **Open** again.
+   - **Linux:** run **Install-Linux.sh** (double-click and choose *Run*, or `bash Install-Linux.sh`
+     in a terminal) and pick the folder with `Groove.x86_64`. Unzipped inside that folder,
+     it finds the game by itself.
 3. Start Groove and press **MODS** in the bottom-left corner of the home screen.
 
 The Horse comes with the download as an example mod; the installer asks whether to add it.
@@ -34,6 +37,13 @@ The Horse comes with the download as an example mod; the installer asks whether 
 - Groove's own updates replace the whole app, which removes the hook. After an update,
   run **Install.command** again: your mods are still there.
 
+### On Linux
+
+Groove has no official Linux download yet, so this is for a Linux build you export
+yourself from Groove's source (Godot makes `Groove.x86_64` with `Groove.pck` beside it),
+or for Groove run from its source folder. The loader, the mods and `override.cfg` all go
+in that folder, as on Windows.
+
 ## Use
 
 - **MODS** on the home screen opens the panel.
@@ -43,7 +53,8 @@ The Horse comes with the download as an example mod; the installer asks whether 
 
 ## Uninstall
 
-Double-click **Uninstall.bat** (Windows) or **Uninstall.command** (Mac). It removes the
+Double-click **Uninstall.bat** (Windows), **Uninstall.command** (Mac) or run
+**Uninstall-Linux.sh** (Linux). It removes the
 loader and its settings, and asks whether to delete your mods too (keeping them means a
 reinstall brings them back).
 
