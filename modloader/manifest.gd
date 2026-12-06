@@ -1,29 +1,40 @@
 extends RefCounted
-## Reads and checks a mod's mod.json. Every problem found is kept in "errors"
+## Reads and checks a mod's settings.json (mod.json, its first name, still works). Every problem found is kept in "errors"
 ## (the mod is not loaded) or "warnings" (it loads, the Mods panel shows them),
 ## so a broken mod never crashes the game. Units: metres, degrees and km/h.
 ## Rider space: +Z is forward, +Y is up, +X is the rider's left.
 
 const KINDS := ["bike", "mount"]
 const SCENES := ["all", "not_snow", "snow"]
+const FILES := ["settings.json", "mod.json"]
+const PLACEMENTS := ["footfall", "distance"]
+const DUSTS := ["feet", "game", "none"]
 const ID_CHARS := "abcdefghijklmnopqrstuvwxyz0123456789_.-"
 
 
-## Parse <dir>/mod.json. Returns a mod Dictionary; check its "errors".
+## The settings file in a mod's folder, or "".
+static func settings_path(dir: String) -> String:
+	for f in FILES:
+		if FileAccess.file_exists(dir.path_join(f)):
+			return dir.path_join(f)
+	return ""
+
+
+## Parse <dir>/settings.json. Returns a mod Dictionary; check its "errors".
 static func read(dir: String, loader_version: String) -> Dictionary:
 	var mod := {"dir": dir, "id": dir.get_file(), "name": dir.get_file(), "version": "?", "author": "?",
 		"description": "", "bikes": [], "errors": [], "warnings": []}
-	var path := dir.path_join("mod.json")
-	if not FileAccess.file_exists(path):
-		mod.errors.append("No mod.json in this zip.")
+	var path := settings_path(dir)
+	if path == "":
+		mod.errors.append("No settings.json in this zip.")
 		return mod
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK:
-		mod.errors.append("mod.json line %d: %s" % [json.get_error_line(), json.get_error_message()])
+		mod.errors.append("%s line %d: %s" % [path.get_file(), json.get_error_line(), json.get_error_message()])
 		return mod
 	var d = json.data
 	if typeof(d) != TYPE_DICTIONARY:
-		mod.errors.append("mod.json must be one { ... } object.")
+		mod.errors.append("%s must be one { ... } object." % path.get_file())
 		return mod
 	mod.id = _text(d, "id", "", mod)
 	if mod.id == "" or not _is_id(mod.id):
@@ -73,7 +84,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
 	if b.model == "" or not FileAccess.file_exists(model_path):
-		mod.errors.append("%s: model file \"%s\" not found in the mod zip." % [where, b.model])
+		mod.errors.append("%s: model file \"%s\" not found in the mod zip (paths start at settings.json, like \"models/horse.glb\")." % [where, b.model])
 		return {}
 	if b.model.get_extension().to_lower() not in ["glb", "gltf"]:
 		mod.errors.append("%s: the model must be a .glb or .gltf file." % where)
@@ -134,7 +145,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 			if a.has("normal_kmh"):
 				normal = float(a.normal_kmh)
 			elif a.has("move_speed"):
-				# The speed written in mod.json: model units per second at normal
+				# The speed written in settings.json: model units per second at normal
 				# playback (how far the model goes so its feet do not slide).
 				normal = float(a.move_speed) * size * 3.6
 			else:
@@ -153,9 +164,79 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	b.animations.sort_custom(func(x, y): return x.from_kmh < y.from_kmh)
 	b.idle_animation = str(src.get("idle_animation", ""))
 	b.stop_below_kmh = float(src.get("stop_below_kmh", 0.8))
+	b.trail = _trail(src.get("trail", null), b.kind, mod, where)
 	if b.kind == "mount" and b.animations.is_empty():
 		mod.warnings.append("%s: a mount with no \"animations\" will not move its legs." % where)
 	return b
+
+
+## A bike's trail: a picture stamped on the ground where its feet land
+## ("footfall") or every so many metres ("distance"). {} when it has none.
+## Nothing has to be written for one: a picture in the mod's "trails" folder is
+## found and used by itself, with the feet found from the model.
+static func _trail(t, kind: String, mod: Dictionary, where: String) -> Dictionary:
+	where += " trail"
+	if t != null and typeof(t) != TYPE_DICTIONARY:
+		mod.warnings.append("%s must be a { ... } object; using the automatic one." % where)
+		t = null
+	if t == null:
+		t = {}
+	var image := str(t.get("image", ""))
+	if image == "":
+		# Automatic: the first picture in the mod's trails folder.
+		var found := []
+		for f in DirAccess.get_files_at(mod.dir.path_join("trails")):
+			if f.get_extension().to_lower() in ["svg", "png"]:
+				found.append(f)
+		if found.is_empty():
+			if not t.is_empty():
+				mod.warnings.append("%s: no \"image\" and no picture in the trails folder; no trail." % where)
+			return {}
+		found.sort()
+		image = "trails/" + found[0]
+	var image_path: String = mod.dir.path_join(image)
+	if image == "" or not FileAccess.file_exists(image_path):
+		mod.warnings.append("%s: image \"%s\" not found in the mod zip; no trail." % [where, image])
+		return {}
+	if image.get_extension().to_lower() not in ["svg", "png"]:
+		mod.warnings.append("%s: the image must be an .svg or .png; no trail." % where)
+		return {}
+	var out := {"image_path": image_path}
+	var size = t.get("size", [0.2, 0.2])
+	out.size = Vector2(float(size[0]), float(size[1])) if typeof(size) == TYPE_ARRAY and size.size() == 2 else Vector2(0.2, 0.2)
+	if typeof(size) != TYPE_ARRAY or size.size() != 2:
+		mod.warnings.append("%s size should be [width, length] in metres." % where)
+	out.placement = str(t.get("placement", "footfall" if kind == "mount" else "distance"))
+	if out.placement not in PLACEMENTS:
+		mod.warnings.append("%s placement should be footfall or distance; using footfall." % where)
+		out.placement = "footfall"
+	out.every_m = maxf(0.02, float(t.get("every_m", 0.5)))
+	out.rotation = deg_to_rad(float(t.get("rotation_degrees", 0.0)))
+	out.max_marks = clampi(int(t.get("max_marks", 80)), 1, 400)
+	out.opacity = float(t.get("opacity", 0.85))
+	out.hide_game_trail = bool(t.get("hide_game_trail", true))
+	# Dust: a puff where and when each stamp appears ("feet", the automatic
+	# choice), the game's own stream behind the rear wheel ("game"), or none.
+	out.dust = str(t.get("dust", "feet"))
+	if out.dust not in DUSTS:
+		mod.warnings.append("%s dust should be feet, game or none; using feet." % where)
+		out.dust = "feet"
+	# Where the stamps go: feet (a bone each, for footfall) or fixed points under the bike.
+	out.feet = []
+	var feet = t.get("feet", [])
+	if typeof(feet) == TYPE_ARRAY:
+		for f in feet:
+			if typeof(f) != TYPE_DICTIONARY:
+				continue
+			var foot := {"bone": str(f.get("bone", "")), "offset": Vector3.ZERO, "mirror": bool(f.get("mirror", false))}
+			if f.has("offset"):
+				foot.offset = _vec(f.offset, Vector3.ZERO, mod, where + " feet offset")
+			out.feet.append(foot)
+	# No feet written: for footfall they are found from the model when it loads
+	# (the lowest end bones); for distance the stamp goes under the rear wheel.
+	if out.placement == "distance" and out.feet.is_empty():
+		out.feet.append({"bone": "", "offset": Vector3(0.0, 0.0, -0.55), "mirror": false})
+	return out
 
 
 ## Each animation's "move_speed" (model units per second when played at normal

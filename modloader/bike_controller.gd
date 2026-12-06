@@ -21,6 +21,12 @@ var _bone := -1
 var _kmh := 0.0
 var _last_pos := Vector3.INF
 var _phase := 0.0                ## gait phase for "bounce" when there is no follow bone
+var _marks: MeshInstance3D       ## the mod's trail (trail_marks.gd), or null
+var _feet: Array = []            ## per trail foot: {bone, offset, lo, hi, down, mirror}
+var _since_mark := 0.0           ## metres ridden since the last "distance" stamp
+var _game_dust_hidden := false
+var _clock := 0.0                ## seconds this bike has been ridden, for timing the dust puffs
+const PUFFERS := 3               ## dust emitters per foot, used in turn (a new puff must not cut off the last)
 
 
 func _init() -> void:
@@ -89,6 +95,7 @@ func setup(p_loader: Node, p_rider: Node3D, p_bike: Dictionary, p_model: Node3D)
 			_player.speed_scale = 0.0
 	elif not bike.animations.is_empty():
 		loader.log_line("  %s: the model has no animations." % bike.name)
+	_setup_trail()
 	# A bone the rider moves with (the saddle rides up and down on the back).
 	if r.follow_bone != "":
 		var skels := model.find_children("*", "Skeleton3D", true, false)
@@ -112,6 +119,159 @@ func _process(delta: float) -> void:
 		w.rotate_object_local(Vector3.RIGHT, -turn)   # forward roll, as the game turns its wheels
 	_animate(delta)
 	_pose()
+	_trail(delta, speed)
+
+
+func _setup_trail() -> void:
+	var t: Dictionary = bike.trail
+	if t.is_empty():
+		return
+	var picture: Texture2D = loader.load_picture(t.image_path)
+	if picture == null:
+		return
+	var skel: Skeleton3D = null
+	var skels := model.find_children("*", "Skeleton3D", true, false)
+	if not skels.is_empty():
+		skel = skels[0]
+	var feet: Array = t.feet
+	if feet.is_empty() and t.placement == "footfall":
+		feet = _find_feet(skel)
+	for f in feet:
+		var foot := {"bone": -1, "offset": f.offset, "mirror": f.mirror, "lo": INF, "hi": -INF, "down": true, "dust": [], "next": 0}
+		if f.bone != "":
+			if skel:
+				foot.bone = skel.find_bone(f.bone)
+				if foot.bone < 0:
+					foot.bone = skel.find_bone(f.bone.replace(":", "_"))
+			if foot.bone < 0:
+				loader.log_line("  %s: trail bone \"%s\" not found in the model." % [bike.name, f.bone])
+				continue
+		elif t.placement == "footfall":
+			continue
+		_feet.append(foot)
+	if _feet.is_empty():
+		return
+	if skel:
+		_skeleton = skel if _skeleton == null else _skeleton
+	_marks = load(loader.here.path_join("trail_marks.gd")).new()
+	add_child(_marks)
+	_marks.setup(picture, t.max_marks, t.opacity)
+	if t.hide_game_trail and _ride and _ride.get("marks") is Node3D:
+		(_ride.get("marks") as Node3D).visible = false      # the game's tyre line
+	if t.dust == "feet":
+		_setup_foot_dust()
+
+
+## The feet of a model nobody listed: its end bones (no bone hangs from them)
+## that rest in the lowest quarter of the skeleton. A horse's four hooves, a
+## bird's two feet; ears, tail and head ends are too high to count.
+func _find_feet(skel: Skeleton3D) -> Array:
+	var out := []
+	if skel == null:
+		return out
+	var lo := INF
+	var hi := -INF
+	var to_rider: Transform3D = rider.global_transform.affine_inverse() * skel.global_transform
+	var ys := []
+	for i in skel.get_bone_count():
+		var y: float = (to_rider * skel.get_bone_global_rest(i).origin).y
+		ys.append(y)
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	for i in skel.get_bone_count():
+		if skel.get_bone_children(i).is_empty() and ys[i] < lo + (hi - lo) * 0.25:
+			out.append({"bone": skel.get_bone_name(i), "offset": Vector3.ZERO, "mirror": false})
+	loader.log_line("  %s: feet found by themselves: %s" % [bike.name, ", ".join(out.map(func(f): return f.bone))])
+	return out
+
+
+## Dust emitters for each foot: the game's own wheel dust (so it matches the
+## ground: dust on dirt, spray on snow), fired as one small burst where and
+## when a stamp appears. Each stays hidden unless it is mid-puff.
+func _setup_foot_dust() -> void:
+	var script: GDScript = null
+	for c in ProjectSettings.get_global_class_list():
+		if c["class"] == "WheelDust":
+			script = load(c["path"])
+	if script == null:
+		return
+	var preset: Dictionary = {}
+	if _ride and typeof(_ride.get("_preset")) == TYPE_DICTIONARY:
+		preset = _ride.get("_preset")
+	for foot in _feet:
+		for i in PUFFERS:
+			var d: CPUParticles3D = script.new()
+			add_child(d)
+			if d.has_method("set_ground"):
+				d.call("set_ground", bool(preset.get("snow", false)), bool(preset.get("dust_dark", false)))
+			d.amount = 4
+			d.one_shot = true
+			d.explosiveness = 0.85
+			d.emitting = false
+			d.visible = false
+			d.set_meta("until", 0.0)
+			foot.dust.append(d)
+
+
+## Stamp the trail: where a foot comes down, or every so many metres.
+func _trail(delta: float, speed: float) -> void:
+	if _marks == null:
+		return
+	var t: Dictionary = bike.trail
+	_clock += delta
+	for foot in _feet:
+		for d: CPUParticles3D in foot.dust:
+			if d.visible and _clock > float(d.get_meta("until")):
+				d.visible = false                               # its puff is over
+	if t.dust != "game" and not _game_dust_hidden and _ride and _ride.get("dust") is Node3D:
+		(_ride.get("dust") as Node3D).visible = false       # the game's puffs behind the rear wheel
+		_game_dust_hidden = true
+	if t.placement == "distance":
+		_since_mark += speed * delta
+		if _since_mark < t.every_m:
+			return
+		_since_mark = 0.0
+		for foot in _feet:
+			_stamp(foot.offset, foot)
+		return
+	var skel: Skeleton3D = _skeleton
+	var to_rider: Transform3D = rider.global_transform.affine_inverse() * skel.global_transform
+	for foot in _feet:
+		var p: Vector3 = to_rider * skel.get_bone_global_pose(foot.bone).origin + foot.offset
+		# The foot's lowest and highest point lately; they drift toward where it is,
+		# so the range follows the gait (a walk lifts less than a gallop).
+		foot.lo = minf(foot.lo, p.y)
+		foot.hi = maxf(foot.hi, p.y)
+		foot.lo += (p.y - foot.lo) * minf(delta * 0.3, 1.0)
+		foot.hi -= (foot.hi - p.y) * minf(delta * 0.3, 1.0)
+		var span: float = foot.hi - foot.lo
+		if span < 0.02:
+			continue                      # standing: not stepping at all
+		if foot.down and p.y > foot.lo + span * 0.5:
+			foot.down = false             # lifted
+		elif not foot.down and p.y < foot.lo + span * 0.2:
+			foot.down = true              # came down: one print, here
+			if speed * 3.6 >= bike.stop_below_kmh:
+				_stamp(Vector3(p.x, 0.0, p.z), foot)
+
+
+## One stamp of the trail picture on the ground, and a puff of dust with it.
+func _stamp(at_local: Vector3, foot: Dictionary) -> void:
+	var t: Dictionary = bike.trail
+	var at := rider.to_global(Vector3(at_local.x, 0.0, at_local.z))
+	var forward := rider.global_transform.basis.z.rotated(Vector3.UP, t.rotation)
+	var height_fn := Callable()
+	if _ride and _ride.get("terrain") != null and _ride.terrain.has_method("surface"):
+		height_fn = Callable(_ride.terrain, "surface")
+	_marks.call("stamp", at, forward, t.size, height_fn)
+	if not foot.dust.is_empty():
+		var d: CPUParticles3D = foot.dust[foot.next]
+		foot.next = (foot.next + 1) % foot.dust.size()
+		d.position = Vector3(at_local.x, 0.04, at_local.z)
+		d.visible = true
+		d.restart()
+		d.emitting = true
+		d.set_meta("until", _clock + d.lifetime + 0.2)
 
 
 ## Ride speed in m/s: the game's own when riding, else how far the rider moved.

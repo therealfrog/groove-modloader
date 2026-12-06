@@ -1,11 +1,11 @@
 extends Node
 ## Groove Mod Loader. The installer adds this script to the game's override.cfg
 ## as an autoload, so Godot starts it right after the game's own autoloads.
-## It finds the mods, one .zip each with a mod.json inside, in <game>/mods, shows the Mods panel on the
+## It finds the mods, one .zip each with a settings.json inside, in <game>/mods, shows the Mods panel on the
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.0.0"
+const VERSION := "1.1.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -59,7 +59,7 @@ func scan() -> void:
 	bikes.clear()
 	_models.clear()
 	DirAccess.make_dir_recursive_absolute(mods_dir)
-	var found := []   # [zip name, unpacked folder with mod.json]; every mod is one .zip
+	var found := []   # [zip name, unpacked folder with settings.json]; every mod is one .zip
 	for f in DirAccess.get_files_at(mods_dir):
 		if f.get_extension().to_lower() == "zip":
 			found.append([f, _unzip(mods_dir.path_join(f))])
@@ -69,7 +69,7 @@ func scan() -> void:
 		var mod: Dictionary
 		if entry[1] == "":
 			mod = {"dir": "", "id": "zip:" + d, "name": d.get_basename(), "version": "?", "author": "?", "description": "",
-				"bikes": [], "warnings": [], "errors": ["This zip could not be opened, or has no mod.json inside."]}
+				"bikes": [], "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
 		else:
 			mod = _Manifest.read(entry[1], VERSION)
 		mod.source = d
@@ -95,7 +95,7 @@ func scan() -> void:
 
 
 ## Unpack a zipped mod into the cache and return the folder holding its
-## mod.json (at the top of the zip or in one folder inside it), or "".
+## settings.json (at the top of the zip or in one folder inside it), or "".
 func _unzip(zip_path: String) -> String:
 	var zip := ZIPReader.new()
 	if zip.open(zip_path) != OK:
@@ -104,7 +104,7 @@ func _unzip(zip_path: String) -> String:
 	var root := ""
 	var has_manifest := false
 	for f in files:
-		if f.get_file() == "mod.json" and f.count("/") <= 1:
+		if f.get_file() in _Manifest.FILES and f.count("/") <= 1:
 			root = f.get_base_dir()
 			has_manifest = true
 			break
@@ -160,6 +160,26 @@ func set_enabled(mod_id: String, on: bool) -> void:
 		disabled[mod_id] = true
 	_save_settings()
 	scan()
+
+
+## A picture file (.svg or .png) as a texture about `pixels` across, or null.
+func load_picture(path: String, pixels := 256) -> Texture2D:
+	var img := Image.new()
+	var err := OK
+	if path.get_extension().to_lower() == "svg":
+		var data := FileAccess.get_file_as_bytes(path)
+		err = img.load_svg_from_buffer(data, 1.0)
+		if err == OK and maxi(img.get_width(), img.get_height()) > 0:
+			var scale := float(pixels) / float(maxi(img.get_width(), img.get_height()))
+			img = Image.new()
+			err = img.load_svg_from_buffer(data, scale)      # drawn again at the size wanted: sharp, not stretched
+	else:
+		err = img.load(path)
+	if err != OK or img.is_empty():
+		log_line("Could not read the picture %s (error %d)." % [path, err])
+		return null
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 ## A fresh copy of a mod's model, or null (and a log line) if it cannot load.

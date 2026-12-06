@@ -45,8 +45,8 @@ try {
     $examples = Join-Path $root 'examples'
     if (Test-Path -LiteralPath $examples) {
         foreach ($ex in Get-ChildItem -LiteralPath $examples -Directory) {
-            if (-not (Test-Path -LiteralPath (Join-Path $ex.FullName 'mod.json'))) { continue }
-            # Each mod is installed as one .zip file (mod.json inside it).
+            if (-not (Test-Path -LiteralPath (Join-Path $ex.FullName 'settings.json'))) { continue }
+            # Each mod is installed as one .zip file (settings.json inside it).
             $target = Join-Path $mods "$($ex.Name).zip"
             if ((Test-Path -LiteralPath $target)) { Write-Host "  [--] $($ex.Name) is already in mods\"; continue }
             if ($Yes -or (Ask-YesNo "  Install the example mod '$($ex.Name)'?" $true)) {

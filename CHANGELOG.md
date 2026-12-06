@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-05)
+- Mods have a folder layout inside the zip: `settings.json`, `models/`, `trails/` (`mod.json` still works).
+- Custom trails: a picture (SVG or PNG) stamped where each foot lands, or every so many metres.
+  Automatic: a picture in `trails/` is enough; the feet are found from the model.
+- Dust puffs from each stamp instead of from the rear tyre; the game's tyre line and tyre dust are hidden.
+- The Horse leaves hoofprints.
+- Mac and Linux installers.
+
 ## 1.0.0 (2026-12-05)
 - First release: custom bikes (wheels and pedals) and mounts (animations by speed).
 - Mods panel on the home screen: pick the bike, switch mods on and off, see problems.

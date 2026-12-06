@@ -1,18 +1,23 @@
 # Making a Groove mod
 
 A mod is one **.zip file** in Groove's `mods` folder. It has to be a zip: loose folders
-are not read.
+are not read. Inside, everything has its place:
 
 ```
 mods/
   my-horse.zip
-    mod.json      the settings file: what the mod is, the speeds, everything the rider needs
-    horse.glb     the model (glTF binary; .gltf works too)
-    CREDITS.txt   who made what (recommended)
+    settings.json        what the mod is, the speeds, everything the rider needs
+    models/              3D models (.glb or .gltf)
+      horse.glb
+    trails/              trail pictures (.svg or .png)
+      hoofprint.svg
+    CREDITS.txt          who made what (recommended)
 ```
 
-`mod.json` may sit at the top of the zip or inside one folder in it. To share a mod,
-zip those files and send the zip; people drop it in their mods folder and press Reload.
+`settings.json` may sit at the top of the zip or inside one folder in it. File names in
+it start from where `settings.json` is, like `"models/horse.glb"`. To share a mod, zip
+those files and send the zip; people drop it in their mods folder and press Reload.
+(`mod.json`, the settings file's first name, still works.)
 
 ## Directions and units
 
@@ -27,7 +32,7 @@ The game's own bike, for comparison: saddle at `[0, 1.0, -0.14]`, handlebar grip
 `[±0.27, 1.05, 0.47]`, cranks at `[0, 0.34, 0]`, wheels 0.36 m in radius 1.17 m apart.
 Speeds are in km/h. Angles are in degrees.
 
-## mod.json
+## settings.json
 
 ```json
 {
@@ -55,7 +60,7 @@ Speeds are in km/h. Angles are in degrees.
 | `id` | needed | Unique inside the mod. |
 | `name` | the id | Shown in the bike picker. |
 | `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon, robot). |
-| `model` | needed | The `.glb`/`.gltf` file, inside the mod zip. |
+| `model` | needed | The model file, like `"models/horse.glb"`. |
 | `scenes` | `"all"` | `"all"`, `"not_snow"` (the game's fat bike stays in the snow) or `"snow"`. |
 | `transform.scale` | `1` | A number, or `[x, y, z]`. |
 | `transform.rotation_degrees` | `[0,0,0]` | Turn the model so its front faces +Z. A model facing +X needs `[0, -90, 0]`. |
@@ -68,6 +73,7 @@ Speeds are in km/h. Angles are in degrees.
 | `animations` | none | The model's animations and the speeds they play at, below. |
 | `idle_animation` | none | Played while standing still. Without one the last animation slows to a stop. |
 | `stop_below_kmh` | `0.8` | Below this speed counts as standing still. |
+| `trail` | automatic | The trail it leaves, below. |
 
 ### The rider
 
@@ -104,6 +110,45 @@ blending between them. At `normal_kmh` the animation plays at its own pace; fast
 plays it faster, slower riding slower, so hooves keep up with the ground. Animations loop.
 The names are the model's animation names (any upper/lower case).
 
+### Trails
+
+A trail is one picture stamped flat on the ground again and again: a hoofprint, a paw, a
+tyre tread. **It works by itself:** put one `.svg` (or `.png`) in the mod's `trails`
+folder and the loader
+
+- stamps it where each foot comes down (mounts) or every half metre under the rear wheel (bikes),
+- finds the feet from the model (its lowest end bones: a horse's four hooves),
+- puffs dust (or snow) at each stamp, where and when it appears,
+- hides the game's own tyre line and tyre dust.
+
+Draw the picture seen from above, with its **top pointing the way the bike goes**, and
+draw it bold: the game shows chunky pixels, and thin lines vanish a few metres away.
+
+Only if you want something different, add a `"trail"` part to the bike in `settings.json`:
+
+```json
+"trail": {
+  "image": "trails/hoofprint.svg",
+  "size": [0.2, 0.2],
+  "placement": "footfall",
+  "feet": [ { "bone": "tripo::0_Left_Limb_2", "offset": [0, 0, 0.05] } ],
+  "dust": "feet"
+}
+```
+
+| Field | Default | What it is |
+|---|---|---|
+| `image` | the first picture in `trails/` | Which picture to stamp. |
+| `size` | `[0.2, 0.2]` | Width and length of one stamp, in metres. |
+| `placement` | `footfall` for mounts, `distance` for bikes | `footfall`: one stamp each time a foot comes down. `distance`: one every `every_m` metres. |
+| `feet` | found from the model | For `footfall`: the bone of each foot, and an `offset` (rider space) from the bone to where the print goes. For `distance`: just `offset`s, the spots under the bike that leave stamps (default: under the rear wheel). |
+| `every_m` | `0.5` | For `distance`: metres between stamps. |
+| `rotation_degrees` | `0` | Turns the picture, if its top does not point forward. |
+| `max_marks` | `80` | How many stamps stay on the ground; the oldest fade out. |
+| `opacity` | `0.85` | How solid the stamps are (0 to 1). |
+| `dust` | `feet` | `feet`: a puff at each stamp. `game`: the game's own stream behind the rear wheel. `none`. |
+| `hide_game_trail` | `true` | Hides the game's own tyre line. |
+
 ## Making the model
 
 - Any `.glb` with the front along an axis you can turn with `rotation_degrees`.
@@ -117,7 +162,7 @@ The names are the model's animation names (any upper/lower case).
   blender --background --factory-startup --python tools/slim_mount.py -- in.glb out.glb report
   ```
 
-  `report` lists the bones (with where they sit) and animations, to fill in `mod.json`.
+  `report` lists the bones (with where they sit) and animations, to fill in `settings.json`.
 
 ## Checking a mod
 

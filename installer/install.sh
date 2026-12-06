@@ -48,7 +48,7 @@ resign "$GAME"
 
 # 4. The example mods, each as one .zip.
 for ex in "$ROOT/examples"/*/; do
-  [ -f "$ex/mod.json" ] || continue
+  [ -f "$ex/settings.json" ] || continue
   name=$(basename "$ex")
   target="$HOME_DIR/mods/$name.zip"
   if [ -f "$target" ]; then info "[--] $name is already in the mods folder"; continue; fi
