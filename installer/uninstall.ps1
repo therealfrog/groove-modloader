@@ -24,7 +24,16 @@ try {
     if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
     Write-Host '  [ok] Loader removed (modloader\)' -ForegroundColor Green
 
-    # 3. The mods: kept unless asked, so a reinstall brings them back.
+    # 3. The loader's own files in Groove's save folder (unpacked zips, the bike choice, the log).
+    foreach ($ud in @((Join-Path $env:APPDATA 'Groove'), (Join-Path $env:APPDATA 'Godot\app_userdata\Groove'))) {
+        foreach ($f in @('mod_loader_zips', 'mod_loader.cfg', 'mod_loader.log')) {
+            $p = Join-Path $ud $f
+            if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force }
+        }
+    }
+    Write-Host '  [ok] Loader settings and cache cleared' -ForegroundColor Green
+
+    # 4. The mods: kept unless asked, so a reinstall brings them back.
     $mods = Join-Path $game 'mods'
     if (Test-Path -LiteralPath $mods) {
         $drop = $RemoveMods -or (-not $KeepMods -and (Ask-YesNo '  Also delete the mods folder and every mod in it?' $false))

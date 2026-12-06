@@ -15,7 +15,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		"description": "", "bikes": [], "errors": [], "warnings": []}
 	var path := dir.path_join("mod.json")
 	if not FileAccess.file_exists(path):
-		mod.errors.append("No mod.json in this folder.")
+		mod.errors.append("No mod.json in this zip.")
 		return mod
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK:
@@ -73,7 +73,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
 	if b.model == "" or not FileAccess.file_exists(model_path):
-		mod.errors.append("%s: model file \"%s\" not found in the mod folder." % [where, b.model])
+		mod.errors.append("%s: model file \"%s\" not found in the mod zip." % [where, b.model])
 		return {}
 	if b.model.get_extension().to_lower() not in ["glb", "gltf"]:
 		mod.errors.append("%s: the model must be a .glb or .gltf file." % where)
@@ -123,19 +123,67 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	b.wheel_radius = maxf(0.05, float(w.get("radius", 0.34)))
 	b.animations = []
 	var anims = src.get("animations", [])
+	var model_speeds := {}   # animation name (lower case) -> move_speed from the model file, units/s
+	var size: float = (b.scale.x + b.scale.y + b.scale.z) / 3.0
 	if typeof(anims) == TYPE_ARRAY:
 		for a in anims:
 			if typeof(a) != TYPE_DICTIONARY or str(a.get("name", "")) == "":
 				mod.warnings.append("%s: each animation needs a \"name\"." % where)
 				continue
+			var normal := 10.0
+			if a.has("normal_kmh"):
+				normal = float(a.normal_kmh)
+			elif a.has("move_speed"):
+				# The speed written in mod.json: model units per second at normal
+				# playback (how far the model goes so its feet do not slide).
+				normal = float(a.move_speed) * size * 3.6
+			else:
+				# No speed typed in: the model's own, from its glTF extras ("move_speed",
+				# model units per second at normal playback), grown with the model's scale.
+				if model_speeds.is_empty():
+					model_speeds = model_move_speeds(model_path)
+					model_speeds["_read"] = true
+				var ms := float(model_speeds.get(str(a.name).to_lower(), 0.0))
+				if ms > 0.0:
+					normal = ms * size * 3.6
+				else:
+					mod.warnings.append("%s: animation \"%s\" has no normal_kmh and the model gives no move_speed; using 10 km/h." % [where, a.name])
 			b.animations.append({"name": str(a.name), "from_kmh": float(a.get("from_kmh", 0.0)),
-				"normal_kmh": maxf(0.1, float(a.get("normal_kmh", 10.0))), "loop": bool(a.get("loop", true))})
+				"normal_kmh": maxf(0.1, normal), "loop": bool(a.get("loop", true))})
 	b.animations.sort_custom(func(x, y): return x.from_kmh < y.from_kmh)
 	b.idle_animation = str(src.get("idle_animation", ""))
 	b.stop_below_kmh = float(src.get("stop_below_kmh", 0.8))
 	if b.kind == "mount" and b.animations.is_empty():
 		mod.warnings.append("%s: a mount with no \"animations\" will not move its legs." % where)
 	return b
+
+
+## Each animation's "move_speed" (model units per second when played at normal
+## speed: how far the model would travel so its feet do not slide), read from
+## the glTF file's extras. Keys are lower-case animation names.
+static func model_move_speeds(path: String) -> Dictionary:
+	var out := {}
+	var json_text := ""
+	if path.get_extension().to_lower() == "gltf":
+		json_text = FileAccess.get_file_as_string(path)
+	else:
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f == null or f.get_32() != 0x46546C67:   # "glTF"
+			return out
+		f.get_32()                   # version
+		f.get_32()                   # total length
+		var chunk_len := f.get_32()
+		if f.get_32() != 0x4E4F534A:  # "JSON"
+			return out
+		json_text = f.get_buffer(chunk_len).get_string_from_utf8()
+	var d = JSON.parse_string(json_text)
+	if typeof(d) != TYPE_DICTIONARY:
+		return out
+	for a in d.get("animations", []):
+		var ex = a.get("extras", {})
+		if typeof(ex) == TYPE_DICTIONARY and ex.has("move_speed"):
+			out[str(a.get("name", "")).to_lower()] = float(ex.move_speed)
+	return out
 
 
 ## ">=1.0.0", ">1.2", "1.0.0" (exact) or "*".

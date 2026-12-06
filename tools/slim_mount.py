@@ -6,6 +6,7 @@
 # It keeps the skeleton, the skin and every animation, and:
 #  - drops meshes that are not skinned to the skeleton (stray helpers);
 #  - slims each mesh to about tris triangles in all (default 30000);
+#  - keeps the source's glTF extras (each animation's move_speed);
 #  - keeps only the colour texture, at most tex px (default 1024), as PNG (Godot
 #    cannot read Blender 5.3's JPEGs; format=WEBP also works), because the
 #    game's cel shading reads no normal, roughness or metal maps;
@@ -110,4 +111,30 @@ print("[mount] %d textures kept" % len(bpy.data.images))
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=True,
                           export_image_format="WEBP" if opts.get("format", "PNG") == "WEBP" else "AUTO")
+
+# Blender drops the source's glTF extras (such as each animation's move_speed,
+# which the mod loader reads); copy them back into the new file by name.
+import json, struct
+def read_glb(path):
+    b = open(path, "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    return json.loads(b[20:20 + n]), b[20 + n:]
+def write_glb(path, j, rest):
+    t = json.dumps(j, separators=(",", ":")).encode("utf-8")
+    t += b" " * (-len(t) % 4)
+    body = struct.pack("<II", len(t), 0x4E4F534A) + t + rest
+    open(path, "wb").write(struct.pack("<III", 0x46546C67, 2, 12 + len(body)) + body)
+if src.lower().endswith(".glb"):
+    sj, _ = read_glb(src)
+    oj, rest = read_glb(out)
+    kept = 0
+    if "extras" in sj.get("asset", {}):
+        oj["asset"]["extras"] = sj["asset"]["extras"]
+    by_name = {a.get("name"): a.get("extras") for a in sj.get("animations", []) if a.get("extras")}
+    for a in oj.get("animations", []):
+        if a.get("name") in by_name:
+            a["extras"] = by_name[a["name"]]
+            kept += 1
+    write_glb(out, oj, rest)
+    print("[mount] kept the extras of %d animations" % kept)
 print("[mount] wrote", out, os.path.getsize(out), "bytes")

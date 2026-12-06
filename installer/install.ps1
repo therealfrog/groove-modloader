@@ -46,17 +46,18 @@ try {
     if (Test-Path -LiteralPath $examples) {
         foreach ($ex in Get-ChildItem -LiteralPath $examples -Directory) {
             if (-not (Test-Path -LiteralPath (Join-Path $ex.FullName 'mod.json'))) { continue }
-            $target = Join-Path $mods $ex.Name
-            if (Test-Path -LiteralPath $target) { Write-Host "  [--] $($ex.Name) is already in mods\"; continue }
+            # Each mod is installed as one .zip file (mod.json inside it).
+            $target = Join-Path $mods "$($ex.Name).zip"
+            if ((Test-Path -LiteralPath $target)) { Write-Host "  [--] $($ex.Name) is already in mods\"; continue }
             if ($Yes -or (Ask-YesNo "  Install the example mod '$($ex.Name)'?" $true)) {
-                Copy-Item -LiteralPath $ex.FullName -Destination $target -Recurse
-                Write-Host "  [ok] Mod added: mods\$($ex.Name)" -ForegroundColor Green
+                Compress-Archive -Path (Join-Path $ex.FullName '*') -DestinationPath $target
+                Write-Host "  [ok] Mod added: mods\$($ex.Name).zip" -ForegroundColor Green
             }
         }
     }
     Write-Host ''
     Write-Host '  Done! Start Groove and press the MODS button on the home screen.' -ForegroundColor Cyan
-    Write-Host '  More mods: drop each mod''s folder into the mods folder.'
+    Write-Host '  More mods: drop each mod''s .zip into the mods folder.'
     exit 0
 } catch {
     Write-Host ''

@@ -136,7 +136,7 @@ func _refresh() -> void:
 		_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], b.key)
 	_label(_body, "INSTALLED MODS", 13, 700, CYAN)
 	if loader.mods.is_empty():
-		_label(_body, "No mods yet. Put a mod's folder in the mods folder, then press Reload.", 15, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_label(_body, "No mods yet. Put a mod's .zip file in the mods folder, then press Reload.", 15, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for m in loader.mods:
 		_mod_row(m)
 
@@ -175,7 +175,7 @@ func _mod_row(m: Dictionary) -> void:
 		t.tooltip_text = "Switch this mod on or off"
 		t.toggled.connect(func(on: bool) -> void: loader.set_enabled(m.id, on))
 		top.add_child(t)
-	_label(v, "by %s · %s" % [m.author, m.dir.get_file()], 13, 500, DIM)
+	_label(v, "by %s · %s" % [m.author, m.get("source", m.dir.get_file())], 13, 500, DIM)
 	if m.description != "":
 		_label(v, m.description, 14, 500, TEXT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for e in m.errors:

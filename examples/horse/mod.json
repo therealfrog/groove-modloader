@@ -24,8 +24,8 @@
         "follow_bone": "tripo::Spine_0"
       },
       "animations": [
-        { "name": "Walk", "from_kmh": 0, "normal_kmh": 9 },
-        { "name": "Gallop", "from_kmh": 16, "normal_kmh": 28 }
+        { "name": "Walk", "from_kmh": 0, "move_speed": 0.1692 },
+        { "name": "Gallop", "from_kmh": 6, "move_speed": 0.649 }
       ],
       "stop_below_kmh": 0.8
     }

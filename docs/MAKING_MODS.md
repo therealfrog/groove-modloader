@@ -1,14 +1,18 @@
 # Making a Groove mod
 
-A mod is a folder inside Groove's `mods` folder:
+A mod is one **.zip file** in Groove's `mods` folder. It has to be a zip: loose folders
+are not read.
 
 ```
 mods/
-  my-horse/
-    mod.json      what the mod is, and everything the rider needs
+  my-horse.zip
+    mod.json      the settings file: what the mod is, the speeds, everything the rider needs
     horse.glb     the model (glTF binary; .gltf works too)
     CREDITS.txt   who made what (recommended)
 ```
+
+`mod.json` may sit at the top of the zip or inside one folder in it. To share a mod,
+zip those files and send the zip; people drop it in their mods folder and press Reload.
 
 ## Directions and units
 
@@ -51,7 +55,7 @@ Speeds are in km/h. Angles are in degrees.
 | `id` | needed | Unique inside the mod. |
 | `name` | the id | Shown in the bike picker. |
 | `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon, robot). |
-| `model` | needed | The `.glb`/`.gltf` file, inside the mod folder. |
+| `model` | needed | The `.glb`/`.gltf` file, inside the mod zip. |
 | `scenes` | `"all"` | `"all"`, `"not_snow"` (the game's fat bike stays in the snow) or `"snow"`. |
 | `transform.scale` | `1` | A number, or `[x, y, z]`. |
 | `transform.rotation_degrees` | `[0,0,0]` | Turn the model so its front faces +Z. A model facing +X needs `[0, -90, 0]`. |
@@ -84,10 +88,16 @@ Speeds are in km/h. Angles are in degrees.
 
 ```json
 "animations": [
-  { "name": "Walk",   "from_kmh": 0,  "normal_kmh": 9 },
-  { "name": "Gallop", "from_kmh": 16, "normal_kmh": 28 }
+  { "name": "Walk",   "from_kmh": 0, "move_speed": 0.1692 },
+  { "name": "Gallop", "from_kmh": 6, "move_speed": 0.649 }
 ]
 ```
+
+Instead of `normal_kmh` you can give the animation's own **`move_speed`**: how many
+model units the model travels per second when the animation plays at normal speed, so
+its feet do not slide (the Horse uses `"move_speed": 0.1692` for Walk). The loader turns
+it into km/h with the model's scale. Without either, it reads `move_speed` from the
+model file's glTF extras on that animation, if there is one.
 
 The loader plays the animation with the highest `from_kmh` at or below the current speed,
 blending between them. At `normal_kmh` the animation plays at its own pace; faster riding

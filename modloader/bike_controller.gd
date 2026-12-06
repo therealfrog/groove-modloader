@@ -138,7 +138,7 @@ func _animate(delta: float) -> void:
 	for a in bike.animations:
 		if _kmh >= a.from_kmh:
 			pick = a
-	_switch(pick.name, clampf(_kmh / pick.normal_kmh, 0.25, 3.0))
+	_switch(pick.name, clampf(_kmh / pick.normal_kmh, 0.2, 8.0))   # feet keep pace with the ground
 	var len := _player.current_animation_length
 	_phase = TAU * _player.current_animation_position / len if len > 0.0 else 0.0
 

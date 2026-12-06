@@ -1,13 +1,14 @@
 extends Node
 ## Groove Mod Loader. The installer adds this script to the game's override.cfg
 ## as an autoload, so Godot starts it right after the game's own autoloads.
-## It finds the mods in <game>/mods/<mod>/mod.json, shows the Mods panel on the
+## It finds the mods, one .zip each with a mod.json inside, in <game>/mods, shows the Mods panel on the
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
 ## It changes no file of the game: uninstalling removes it completely.
 
 const VERSION := "1.0.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
+const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
 
 signal mods_changed
 signal selection_changed
@@ -58,14 +59,22 @@ func scan() -> void:
 	bikes.clear()
 	_models.clear()
 	DirAccess.make_dir_recursive_absolute(mods_dir)
-	var dirs := DirAccess.get_directories_at(mods_dir)
+	var found := []   # [zip name, unpacked folder with mod.json]; every mod is one .zip
+	for f in DirAccess.get_files_at(mods_dir):
+		if f.get_extension().to_lower() == "zip":
+			found.append([f, _unzip(mods_dir.path_join(f))])
 	var ids := {}
-	for d in dirs:
-		if d.begins_with("."):
-			continue
-		var mod: Dictionary = _Manifest.read(mods_dir.path_join(d), VERSION)
+	for entry in found:
+		var d: String = entry[0]
+		var mod: Dictionary
+		if entry[1] == "":
+			mod = {"dir": "", "id": "zip:" + d, "name": d.get_basename(), "version": "?", "author": "?", "description": "",
+				"bikes": [], "warnings": [], "errors": ["This zip could not be opened, or has no mod.json inside."]}
+		else:
+			mod = _Manifest.read(entry[1], VERSION)
+		mod.source = d
 		if ids.has(mod.id):
-			mod.errors.append("Another mod (folder \"%s\") already uses the id \"%s\"." % [ids[mod.id], mod.id])
+			mod.errors.append("Another mod (\"%s\") already uses the id \"%s\"." % [ids[mod.id], mod.id])
 		ids[mod.id] = d
 		mod.enabled = not disabled.has(mod.id)
 		mods.append(mod)
@@ -83,6 +92,51 @@ func scan() -> void:
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)
 		selected = ""
 	mods_changed.emit()
+
+
+## Unpack a zipped mod into the cache and return the folder holding its
+## mod.json (at the top of the zip or in one folder inside it), or "".
+func _unzip(zip_path: String) -> String:
+	var zip := ZIPReader.new()
+	if zip.open(zip_path) != OK:
+		return ""
+	var files := zip.get_files()
+	var root := ""
+	var has_manifest := false
+	for f in files:
+		if f.get_file() == "mod.json" and f.count("/") <= 1:
+			root = f.get_base_dir()
+			has_manifest = true
+			break
+	var dest := ProjectSettings.globalize_path(ZIP_CACHE).path_join(zip_path.get_file().get_basename())
+	_remove_tree(dest)
+	if not has_manifest:
+		zip.close()
+		return ""
+	for f in files:
+		if f.ends_with("/") or f.contains("..") or f.begins_with("/") or f.contains(":"):
+			continue   # folders, and nothing may land outside the cache
+		if root != "" and not f.begins_with(root + "/"):
+			continue
+		var rel := f.substr(root.length() + 1) if root != "" else f
+		var out := dest.path_join(rel)
+		DirAccess.make_dir_recursive_absolute(out.get_base_dir())
+		var w := FileAccess.open(out, FileAccess.WRITE)
+		if w:
+			w.store_buffer(zip.read_file(f))
+			w.close()
+	zip.close()
+	return dest
+
+
+func _remove_tree(dir: String) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for d in DirAccess.get_directories_at(dir):
+		_remove_tree(dir.path_join(d))
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
 
 
 func get_bike(key: String) -> Dictionary:
