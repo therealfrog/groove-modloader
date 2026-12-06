@@ -14,12 +14,25 @@ exactly as it was.
 ## Install
 
 1. Download `GrooveModLoader-1.0.0.zip` from [Releases](../../releases) and unzip it anywhere.
-2. Double-click **Install.bat**.
-3. Pick the folder Groove is installed in (the one with `Groove.exe`).
-   If you unzip the loader into the Groove folder, it finds the game by itself.
-4. Start Groove and press **MODS** in the bottom-left corner of the home screen.
+2. Install:
+   - **Windows:** double-click **Install.bat** and pick the folder Groove is in (the one
+     with `Groove.exe`). Unzipped inside the Groove folder, it finds the game by itself.
+   - **Mac:** double-click **Install.command**. It finds `Groove.app` in Applications (or
+     asks you to pick it). The first time, macOS may say it is from an unidentified
+     developer: right-click **Install.command**, choose **Open**, then **Open** again.
+3. Start Groove and press **MODS** in the bottom-left corner of the home screen.
 
 The Horse comes with the download as an example mod; the installer asks whether to add it.
+
+### On a Mac
+
+- The loader and your mods live in `~/Library/Application Support/GrooveModLoader`
+  (the **Open mods folder** button goes there). Only a small `override.cfg` goes inside
+  `Groove.app`, beside the game program, because that is where Godot looks for it.
+- Changing the app breaks its signature, so the installer signs it again the same way
+  Groove's own builds are signed (ad hoc). macOS may ask once more for Bluetooth.
+- Groove's own updates replace the whole app, which removes the hook. After an update,
+  run **Install.command** again: your mods are still there.
 
 ## Use
 
@@ -30,8 +43,9 @@ The Horse comes with the download as an example mod; the installer asks whether 
 
 ## Uninstall
 
-Double-click **Uninstall.bat**. It removes the loader and asks whether to delete your
-mods too (keeping them means a reinstall brings them back).
+Double-click **Uninstall.bat** (Windows) or **Uninstall.command** (Mac). It removes the
+loader and its settings, and asks whether to delete your mods too (keeping them means a
+reinstall brings them back).
 
 ## Making mods
 
@@ -41,8 +55,8 @@ the hands and feet go) is in `mod.json`. [examples/horse](examples/horse) is a f
 
 ## How it works
 
-The installer adds a few lines to `override.cfg` next to the game, a file Godot reads
-at start-up. Those lines start `modloader/mod_loader.gd` with the game. The loader
+The installer adds a few lines to `override.cfg` next to the game program, a file Godot
+reads at start-up. Those lines start `modloader/mod_loader.gd` with the game. The loader
 reads the `mod.json` in every mod .zip in `mods`, shows the Mods panel on the home screen and, when a
 ride starts, hides the game's bike, puts the mod's model in its place and sits the
 rider on it every frame. A log goes to `mod_loader.log` in Groove's user-data folder.

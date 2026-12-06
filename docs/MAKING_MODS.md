@@ -123,4 +123,5 @@ The names are the model's animation names (any upper/lower case).
 
 Open the Mods panel. A broken mod shows its problems in red (it is not loaded) and small
 mistakes in yellow (it loads with a default). The full log is `mod_loader.log` in Groove's
-user-data folder (`%APPDATA%\Groove` on Windows).
+user-data folder (`%APPDATA%\Groove` on Windows, `~/Library/Application Support/Groove`
+on a Mac).

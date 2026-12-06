@@ -37,7 +37,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_Manifest = load(here.path_join("manifest.gd"))
 	_Controller = load(here.path_join("bike_controller.gd"))
-	log_line("Groove Mod Loader %s (Godot %s); game folder %s" % [VERSION, Engine.get_version_info().string, game_dir])
+	log_line("Groove Mod Loader %s (Godot %s on %s); mods in %s" % [VERSION, Engine.get_version_info().string, OS.get_name(), mods_dir])
 	_load_settings()
 	scan()
 	get_tree().node_added.connect(_on_node_added)
