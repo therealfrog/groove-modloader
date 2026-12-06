@@ -7,7 +7,7 @@ that walks when you ride slowly and gallops when you ride fast. They can leave t
 Mods can also add **splash screens**: the picture the game opens with and the picture shown
 while a level loads. A mod can bring characters, splash screens, or both.
 
-Groove has its own opening picture and loading screen since 0.0.11. The loader leaves
+Newer versions of Groove have their own opening picture and loading screen. The loader leaves
 those alone and only swaps the pictures when you pick a mod's splash screens. On an older
 Groove without them, the loader adds a loading screen itself and hides the Godot logo.
 
