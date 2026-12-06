@@ -1,0 +1,30 @@
+{
+  "id": "yourname.my-bike",
+  "name": "My Bike",
+  "version": "1.0.0",
+  "author": "Your name",
+  "description": "One or two sentences that show up in the Mods panel.",
+  "loader_version": ">=1.1.0",
+  "bikes": [
+    {
+      "id": "my-bike",
+      "name": "My Bike",
+      "kind": "bike",
+      "model": "models/my-model.glb",
+      "scenes": "all",
+      "cel_shade": true,
+      "transform": { "scale": 1.0, "rotation_degrees": [0, 0, 0], "offset": [0, 0, 0] },
+      "wheels": { "nodes": ["WheelFront", "WheelRear"], "radius": 0.34 },
+      "rider": {
+        "visible": true,
+        "seat": [0, 1.0, -0.14],
+        "lean_degrees": 43,
+        "hand_left": [0.27, 1.05, 0.47],
+        "hand_right": [-0.27, 1.05, 0.47],
+        "pedalling": true,
+        "crank_center": [0, 0.34, 0],
+        "game_cranks": true
+      }
+    }
+  ]
+}

@@ -16,7 +16,7 @@ exactly as it was.
 
 ## Install
 
-1. Download `GrooveModLoader-1.1.0.zip` from [Releases](../../releases) and unzip it anywhere.
+1. Download `GrooveModLoader-1.2.0.zip` from [Releases](../../releases) and unzip it anywhere.
 2. Install:
    - **Windows:** double-click **Install.bat** and pick the folder Groove is in (the one
      with `Groove.exe`). Unzipped inside the Groove folder, it finds the game by itself.
@@ -66,6 +66,11 @@ reinstall brings them back).
 See [docs/MAKING_MODS.md](docs/MAKING_MODS.md): a mod is a .zip with a `settings.json`
 file and folders for its models and trails. Everything the rider needs (where to sit, how far to lean, where
 the hands and feet go) is in `settings.json`. [examples/horse](examples/horse) is a full example.
+
+The quick way: download **GrooveModTemplate** from [Releases](../../releases). It is a mod with
+most things filled in and a plain how-to text file; change a few lines, add your model, zip it.
+It is its own download (the installer does not touch it); in this repository it is the
+[template](template) folder.
 
 ## How it works
 

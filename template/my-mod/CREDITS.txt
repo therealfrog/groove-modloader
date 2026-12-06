@@ -1,0 +1,9 @@
+MY MOD - credits
+
+Mod made by:      Your name
+Model made by:    (who made the 3D model, and a link to where it came from)
+Model licence:    (for example CC BY 4.0 - check you are allowed to share it!)
+Trail picture by: Your name
+
+Change every line above. If you did not make the model yourself, you MUST say
+who did and follow its licence, or you are not allowed to share the mod.

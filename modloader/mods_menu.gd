@@ -82,7 +82,7 @@ func _open() -> void:
 	add_child(center)
 	_panel = center
 	var p := _make_panel(center, 18)
-	p.custom_minimum_size = Vector2(560, 0)
+	p.custom_minimum_size = Vector2(680, 0)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	p.add_child(v)
@@ -94,7 +94,8 @@ func _open() -> void:
 	head.add_child(gap)
 	_label(head, "Groove Mod Loader %s" % loader.VERSION, 13, 500, DIM)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 380)
+	# As tall as the window allows: the game's menu text is large in its glass look.
+	scroll.custom_minimum_size = Vector2(0, clampf(get_viewport().get_visible_rect().size.y - 300.0, 300.0, 560.0))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	_body = VBoxContainer.new()
@@ -128,33 +129,75 @@ func _refresh() -> void:
 		return
 	for c in _body.get_children():
 		c.queue_free()
-	_label(_body, "BIKE", 13, 700, CYAN)
+	_section("Bike")
 	_choice("The game's own bike", "Fat bike in the snow, city bike everywhere else", "")
 	for b in loader.bikes:
 		var where: String = {"all": "every scene", "not_snow": "every scene but the snow", "snow": "the snow only"}[b.scenes]
 		var mod := _mod_of(b.mod_id)
 		_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], b.key)
-	_label(_body, "INSTALLED MODS", 13, 700, CYAN)
+	_section("Installed mods")
 	if loader.mods.is_empty():
 		_label(_body, "No mods yet. Put a mod's .zip file in the mods folder, then press Reload.", 15, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for m in loader.mods:
 		_mod_row(m)
 
 
+## A small heading, in the game's own section style when it has one.
+func _section(text: String) -> void:
+	if _style and _style.has_method("section_label"):
+		_style.section_label(_body, text, 12)
+	else:
+		_label(_body, text.to_upper(), 13, 700, CYAN)
+
+
+## One bike to pick: a card with a round marker, the name and a line about it.
+## The whole card is the button; the one being ridden is lit in cyan.
 func _choice(title: String, sub: String, key: String) -> void:
 	var on: bool = loader.selected == key
-	var b := Button.new()
-	b.toggle_mode = true
-	b.button_pressed = on
-	b.focus_mode = Control.FOCUS_NONE
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.text = ("●  " if on else "○  ") + title + "\n      " + sub
-	b.add_theme_font_size_override("font_size", 15)
-	if _style:
-		b.add_theme_font_override("font", _style.font(500, 15))
-		_style.style_button(b, "secondary" if on else "ghost", 14, 9)
-	b.pressed.connect(func() -> void: loader.select(key))
-	_body.add_child(b)
+	var p := _make_panel(_body, 12)
+	if on:
+		if p.has_method("set_tint"):          # the game's glass panel
+			p.call("set_tint", Color(CYAN, 0.3))
+		else:
+			p.self_modulate = Color(0.75, 1.25, 1.5)
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(h)
+	var dot := _Dot.new()
+	dot.on = on
+	dot.custom_minimum_size = Vector2(22, 22)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(dot)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	_label(v, title, 15, 700, TEXT).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := _label(v, sub, 12, 500, DIM)
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			loader.select(key))
+	p.mouse_entered.connect(func() -> void: p.modulate = Color(1.15, 1.15, 1.2))
+	p.mouse_exited.connect(func() -> void: p.modulate = Color.WHITE)
+
+
+## The round marker on a bike card: a ring, filled when that bike is chosen.
+class _Dot extends Control:
+	var on := false
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.5 - 1.5
+		draw_arc(c, r, 0.0, TAU, 40, Color("00b7f5") if on else Color(0.957, 0.961, 0.961, 0.6), 2.0, true)
+		if on:
+			draw_circle(c, r - 4.0, Color("00b7f5"), true, -1.0, true)
 
 
 func _mod_row(m: Dictionary) -> void:
@@ -164,17 +207,20 @@ func _mod_row(m: Dictionary) -> void:
 	p.add_child(v)
 	var top := HBoxContainer.new()
 	v.add_child(top)
-	_label(top, "%s  %s" % [m.name, m.version], 18, 700, TEXT)
+	_label(top, "%s  %s" % [m.name, m.version], 16, 700, TEXT).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(gap)
 	if m.errors.is_empty():
-		var t := CheckButton.new()
-		t.button_pressed = m.enabled
-		t.focus_mode = Control.FOCUS_NONE
-		t.tooltip_text = "Switch this mod on or off"
-		t.toggled.connect(func(on: bool) -> void: loader.set_enabled(m.id, on))
-		top.add_child(t)
+		if _style and _style.has_method("segmented"):   # the On / Off switch the game's Settings use
+			_style.segmented(top, ["On", "Off"], 0 if m.enabled else 1, func(i: int) -> void: loader.set_enabled(m.id, i == 0))
+		else:
+			var t := CheckButton.new()
+			t.button_pressed = m.enabled
+			t.focus_mode = Control.FOCUS_NONE
+			t.tooltip_text = "Switch this mod on or off"
+			t.toggled.connect(func(on: bool) -> void: loader.set_enabled(m.id, on))
+			top.add_child(t)
 	_label(v, "by %s · %s" % [m.author, m.get("source", m.dir.get_file())], 13, 500, DIM)
 	if m.description != "":
 		_label(v, m.description, 14, 500, TEXT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

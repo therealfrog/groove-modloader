@@ -1,0 +1,13 @@
+{
+  "trail": {
+    "image": "trails/my-print.svg",
+    "size": [0.2, 0.2],
+    "placement": "footfall",
+    "every_m": 0.5,
+    "rotation_degrees": 0,
+    "max_marks": 80,
+    "opacity": 0.85,
+    "dust": "feet",
+    "hide_game_trail": true
+  }
+}

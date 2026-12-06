@@ -1,5 +1,8 @@
 # Making a Groove mod
 
+In a hurry? The [template](../template) folder (the GrooveModTemplate download on the
+Releases page) is a mod with most of this filled in, with a plain how-to text file.
+
 A mod is one **.zip file** in Groove's `mods` folder. It has to be a zip: loose folders
 are not read. Inside, everything has its place:
 

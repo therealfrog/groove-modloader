@@ -1,0 +1,9 @@
+OPTIONAL. Want your mod to leave prints on the ground (hoofprints, paw prints,
+a tyre pattern)? Put ONE picture in this folder: a .svg or a .png.
+
+- Draw it seen from above, with the TOP of the picture pointing forward.
+- Draw it bold. Thin lines disappear a few metres away.
+- That is all: the mod loader finds it and stamps it by itself.
+
+No picture here = no custom trail (the game's normal tyre line stays).
+You can delete this text file.

@@ -1,0 +1,146 @@
+==============================================================================
+  GROOVE MOD TEMPLATE  -  how to make your own mod
+==============================================================================
+
+A Groove mod swaps the bike for something else: a horse, a dragon, a different
+bike. This folder is a mod with most things already filled in. You change a
+few lines, drop in your 3D model, zip it, done.
+
+You need the Groove Mod Loader installed in your game first (1.1.0 or newer).
+
+
+WHAT IS IN THIS FOLDER
+----------------------
+
+  HOW_TO_MAKE_A_MOD.txt      this file
+  my-mod/                    YOUR MOD. Everything in here goes in the zip.
+    settings.json            the settings: name, speeds, where the rider sits
+    models/                  your 3D model goes here
+    trails/                  (optional) a picture of the prints it leaves
+    CREDITS.txt              who made what
+  extras/                    helpers. These do NOT go in the zip.
+    settings-for-a-bike.json     use this instead if your mod has wheels
+    optional-trail-part.json     extra trail settings, only if you want them
+    make-zip-windows.bat         double-click: makes my-mod.zip for you
+    make-zip-mac-linux.sh        the same for Mac and Linux
+
+
+THE 6 STEPS
+-----------
+
+1. PUT YOUR MODEL IN
+   Copy your model into  my-mod/models/  and name it  my-model.glb
+   It has to be a .glb or .gltf file.
+
+2. OPEN  my-mod/settings.json  in any text editor (Notepad works).
+
+3. CHANGE THE LINES MARKED "MUST CHANGE" in the list below.
+
+4. MAKE THE ZIP
+   Windows: double-click  extras/make-zip-windows.bat
+   Or by hand: open my-mod, select everything INSIDE it, and zip that.
+   (settings.json should be at the top of the zip.)
+   You can rename the zip to anything, like  dragon.zip
+
+5. PUT THE ZIP IN GROOVE'S MODS FOLDER
+   In the game: Mods button -> "Open mods folder". Drop the zip in.
+   It must stay a zip. Loose folders are not read.
+
+6. PRESS "Reload" IN THE MODS PANEL and pick your mod under "Bike".
+   If something is wrong, the panel tells you in red (broken) or yellow
+   (small mistake). Fix it, zip again, press Reload again.
+
+
+SETTINGS.JSON, LINE BY LINE
+---------------------------
+
+Rules of the file: keep every quote " and comma , and bracket exactly where
+it is. Text goes in "quotes", numbers do not. If the game says
+"settings.json line 12: ...", look at that line for a missing comma or quote.
+
+About the mod (top of the file):
+
+  "id"            MUST CHANGE. Your mod's secret name. Only small letters,
+                  numbers and . _ -   Put your name first: "jack.dragon"
+                  Two mods can never have the same id.
+  "name"          MUST CHANGE. The name people see in the Mods panel.
+  "version"       Start at "1.0.0". Make it bigger each time you update.
+  "author"        MUST CHANGE. You.
+  "description"   MUST CHANGE. One or two sentences about the mod.
+  "loader_version"  Leave it. It says which mod loader the mod needs.
+
+About the thing you ride (inside "bikes"):
+
+  "id"            MUST CHANGE. Short name, same letter rules: "dragon"
+  "name"          MUST CHANGE. The name in the bike picker.
+  "kind"          "mount" = anything that walks or runs (already filled in).
+                  "bike"  = wheels and pedals. For a bike, copy
+                  extras/settings-for-a-bike.json over settings.json instead.
+  "model"         Where the model is. Leave it if you named it my-model.glb
+  "scenes"        "all" = every map. "not_snow" = every map but the snow.
+                  "snow" = only the snow.
+  "cel_shade"     true = the game's cartoon shading. Leave it.
+
+  "transform"     MUST CHECK. Makes the model the right size and direction.
+      "scale"              1.0 = as it is. 2.0 = twice as big.
+      "rotation_degrees"   Turns it. If it runs sideways, try [0, -90, 0]
+                           or [0, 90, 0]. Backwards: [0, 180, 0].
+      "offset"             Moves it. If it floats or sinks, change the
+                           middle number (up and down).
+
+Where the rider sits (inside "rider"):
+
+  All these are three numbers: [ left/right , up/down , forward/back ]
+  measured in metres from the ground under the middle of the animal.
+  Left is plus, up is plus, forward is plus.
+
+  "seat"          MUST CHECK. Where the rider's hips go. The middle number
+                  is how high the saddle is.
+  "lean_degrees"  How far the rider leans forward. 0 = sitting straight up.
+  "hand_left" / "hand_right"   Where the hands hold on.
+  "foot_left" / "foot_right"   Where the feet rest.
+  "follow_bone"   The name of a bone in the model's back. The rider then
+                  moves up and down with the animal. Leave "" if you do not
+                  know it.
+  "bounce"        Used when follow_bone is "": how many metres the rider bobs
+                  with each step. 0 = no bobbing.
+  "visible"       false hides the rider (if the model already has one).
+
+How it moves (inside "animations"):
+
+  MUST CHANGE. One line for each animation in your model.
+  "name"          The animation's name exactly as it is in the model.
+  "from_kmh"      It plays from this speed up. Walk from 0, Run from 8.
+  "normal_kmh"    The speed the animation looks right at. If the feet slide
+                  on the ground, change this number until they do not.
+  You can have one animation, or three or more (walk, trot, gallop).
+
+  "idle_animation"   An animation for standing still, if the model has one.
+  "stop_below_kmh"   Slower than this counts as standing still. Leave it.
+
+
+TRAILS (OPTIONAL)
+-----------------
+
+Put one .svg or .png picture in  my-mod/trails/  and your mod leaves that
+print on the ground wherever a foot lands, with a puff of dust. You do not
+have to write any setting for it.
+
+Draw it from above with the TOP pointing forward, and draw it bold.
+
+Only if you want to change the size, how often it stamps and so on: open
+extras/optional-trail-part.json and copy its "trail" part into settings.json,
+right after the "stop_below_kmh" line (put a comma after 0.8 first).
+
+
+BEFORE YOU SHARE IT
+-------------------
+
+- Fill in CREDITS.txt. If someone else made the model, say who and check its
+  licence lets you share it.
+- Delete the two PUT_YOUR_..._HERE.txt notes if you like (they do no harm).
+- Send people the zip. They drop it in their mods folder and press Reload.
+
+A full working example is the Horse mod that comes with the mod loader.
+Every setting there is, is listed in docs/MAKING_MODS.md on the mod loader's
+GitHub page.

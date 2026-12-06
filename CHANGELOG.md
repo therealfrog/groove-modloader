@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-05)
+- Mod template, a separate download (GrooveModTemplate): a mod with most settings filled in,
+  a how-to text file, a bike version of the settings and a zip helper.
+- Mods panel restyled to match the game's menus: bike cards with a round marker, the game's
+  On / Off switch, larger text, a taller panel. It follows the game's look, pixel or glass.
+
 ## 1.1.0 (2026-12-05)
 - Mods have a folder layout inside the zip: `settings.json`, `models/`, `trails/` (`mod.json` still works).
 - Custom trails: a picture (SVG or PNG) stamped where each foot lands, or every so many metres.

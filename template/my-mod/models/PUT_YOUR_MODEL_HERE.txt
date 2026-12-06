@@ -1,0 +1,9 @@
+Put your 3D model in this folder and name it  my-model.glb
+(or keep your own name and change "model" in settings.json to match).
+
+- It must be a .glb or .gltf file.
+- Keep it light: about 30,000 triangles and one colour picture of 1024 pixels.
+- An animal needs its walking / running animations inside the model file.
+- A bike needs two wheel parts called WheelFront and WheelRear so they can spin.
+
+You can delete this text file when your model is in.
