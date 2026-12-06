@@ -22,19 +22,18 @@ exactly as it was.
 
 ## Install
 
-**Windows:** download **GrooveModLoader-Setup.exe** from [Releases](../../releases) and
+**Windows:** download **groovemodwindows.exe** from [Releases](../../releases) and
 double-click it. It finds Groove on your computer by itself (or press Browse), installs or
 updates the loader, and can remove it again. Windows may say it does not know the program
 (it is not signed): press **More info**, then **Run anyway**.
 
 ![The setup program](docs/setup.png)
 
-Mac, Linux, or Windows by hand:
+Mac and Linux:
 
-1. Download `GrooveModLoader-1.3.0.zip` from [Releases](../../releases) and unzip it anywhere.
+1. Download **groovemodmacos.zip** (Mac) or **groovemodlinux.zip** (Linux) from
+   [Releases](../../releases) and unzip it anywhere.
 2. Install:
-   - **Windows:** double-click **Install.bat**. It finds an installed Groove by itself, or
-     asks for the folder Groove is in (the one with `Groove.exe`).
    - **Mac:** double-click **Install.command**. It looks for `Groove.app` (Applications,
      Downloads, Desktop, Spotlight) and asks in windows: which Groove, whether to add the
      example mods, and whether to open Groove at the end. The first time, macOS may say it is from an unidentified
@@ -91,7 +90,7 @@ Everything the rider needs (where to sit, how far to lean, where the hands and f
 [examples/night-ride-splash](examples/night-ride-splash) (just splash screens). Both are installed
 with the loader.
 
-The quick way: download **GrooveModTemplate** from [Releases](../../releases). It is a mod with
+The quick way: download **groovemodtemplate.zip** from [Releases](../../releases). It is a mod with
 most things filled in and a plain how-to text file; change a few lines, add your model, zip it.
 It is its own download (the installer does not touch it); in this repository it is the
 [template](template) folder.
