@@ -7,9 +7,9 @@ that walks when you ride slowly and gallops when you ride fast. They can leave t
 Mods can also add **splash screens**: the picture the game opens with and the picture shown
 while a level loads. A mod can bring characters, splash screens, or both.
 
-With the loader installed the game no longer opens on the Godot logo, and a level that is
-loading shows a loading screen (a picture, "Loading" and a ring chasing its tail) instead of
-a frozen screen.
+Groove has its own opening picture and loading screen since 0.0.11. The loader leaves
+those alone and only swaps the pictures when you pick a mod's splash screens. On an older
+Groove without them, the loader adds a loading screen itself and hides the Godot logo.
 
 It is a separate download and changes no game file. Uninstalling puts Groove back
 exactly as it was.
@@ -67,8 +67,9 @@ in that folder, as on Windows.
 
 - **MODS** on the home screen opens the panel.
 - Under **CHARACTER**, pick what you ride. *The game's own bike* puts things back to normal.
-- Under **SPLASH SCREENS**, pick a mod's pictures, or *Plain* for dark blue. The opening picture
-  changes from the next time the game starts.
+- Under **SPLASH SCREENS**, pick a mod's pictures, or *The game's own* to go back to Groove's
+  picture (on an older Groove it says *Plain*: dark blue). The opening picture changes from
+  the next time the game starts.
 - Under **INSTALLED MODS**, switch mods on and off and see any problems a mod has.
 - **Open mods folder** shows where mods go. Drop a mod's **.zip** in, press **Reload**.
 

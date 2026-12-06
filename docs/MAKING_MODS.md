@@ -173,7 +173,7 @@ Two pictures in the mod's `splashscreens` folder, found by name:
 
 | File | Shown |
 |---|---|
-| `opening.png` | While the game opens, in place of the Godot logo. |
+| `opening.png` | While the game opens, in place of Groove's own opening picture. |
 | `loading.png` | While a level loads (and going back to the menu), with "Loading" and a spinning ring near the bottom. |
 
 - `.png`, `.jpg`, `.jpeg` and `.webp` all work.
@@ -185,8 +185,8 @@ Two pictures in the mod's `splashscreens` folder, found by name:
 - Nothing to write in `settings.json`. Only if the pictures have other names or places:
   `"splashscreens": { "opening": "pictures/a.png", "loading": "pictures/b.png" }`.
 
-The player picks a mod's splash screens in the Mods panel under **Splash screens** (*Plain* is
-dark blue with no picture). The opening picture is used from the next start of the game, because
+The player picks a mod's splash screens in the Mods panel under **Splash screens** (*The game's own* goes back
+to Groove's picture; on an older Groove it says *Plain*, dark blue with no picture). The opening picture is used from the next start of the game, because
 the game reads it before any mod is loaded. A mod with only splash screens needs just `id`,
 `name` and `author` in its `settings.json`; see [examples/night-ride-splash](../examples/night-ride-splash).
 
