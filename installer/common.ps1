@@ -23,6 +23,16 @@ function Find-GrooveFolder([string]$given, [string]$purpose) {
     foreach ($d in @($parent, (Split-Path -Parent $parent))) {
         if (Test-GrooveFolder $d) { return $d }
     }
+    # Where the game's own installer put it.
+    $known = @()
+    foreach ($key in @('HKCU:/Software/Groove', 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/Groove')) {
+        $p = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+        if ($p) { $known += @($p.InstallDir, $p.InstallLocation) }
+    }
+    $known += (Join-Path $env:LOCALAPPDATA 'Programs/Groove')
+    foreach ($d in $known) {
+        if ($d -and (Test-GrooveFolder $d)) { return (Resolve-Path -LiteralPath $d).Path }
+    }
     # Ask: a folder picker.
     Add-Type -AssemblyName System.Windows.Forms
     while ($true) {

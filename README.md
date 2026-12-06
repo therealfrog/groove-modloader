@@ -22,19 +22,30 @@ exactly as it was.
 
 ## Install
 
+**Windows:** download **GrooveModLoader-Setup.exe** from [Releases](../../releases) and
+double-click it. It finds Groove on your computer by itself (or press Browse), installs or
+updates the loader, and can remove it again. Windows may say it does not know the program
+(it is not signed): press **More info**, then **Run anyway**.
+
+![The setup program](docs/setup.png)
+
+Mac, Linux, or Windows by hand:
+
 1. Download `GrooveModLoader-1.3.0.zip` from [Releases](../../releases) and unzip it anywhere.
 2. Install:
-   - **Windows:** double-click **Install.bat** and pick the folder Groove is in (the one
-     with `Groove.exe`). Unzipped inside the Groove folder, it finds the game by itself.
-   - **Mac:** double-click **Install.command**. It finds `Groove.app` in Applications (or
-     asks you to pick it). The first time, macOS may say it is from an unidentified
+   - **Windows:** double-click **Install.bat**. It finds an installed Groove by itself, or
+     asks for the folder Groove is in (the one with `Groove.exe`).
+   - **Mac:** double-click **Install.command**. It looks for `Groove.app` (Applications,
+     Downloads, Desktop, Spotlight) and asks in windows: which Groove, whether to add the
+     example mods, and whether to open Groove at the end. The first time, macOS may say it is from an unidentified
      developer: right-click **Install.command**, choose **Open**, then **Open** again.
    - **Linux:** run **Install-Linux.sh** (double-click and choose *Run*, or `bash Install-Linux.sh`
-     in a terminal) and pick the folder with `Groove.x86_64`. Unzipped inside that folder,
-     it finds the game by itself.
+     in a terminal). It looks for `Groove.x86_64` in the usual folders (Games, Downloads,
+     Desktop, Documents, /opt) and asks in windows when `zenity` or `kdialog` is installed,
+     otherwise in the terminal. It needs `zip`.
 3. Start Groove and press **MODS** in the bottom-left corner of the home screen.
 
-The Horse comes with the download as an example mod; the installer asks whether to add it.
+Two example mods come with it, the Horse and the Night Ride splash screens; the installer asks whether to add them.
 
 ### On a Mac
 
@@ -64,7 +75,9 @@ in that folder, as on Windows.
 
 ## Uninstall
 
-Double-click **Uninstall.bat** (Windows), **Uninstall.command** (Mac) or run
+On Windows, open **Settings > Apps**, find **Groove Mod Loader** and choose Uninstall (or run the
+setup program again and press *Remove the mod loader from this game*). Without the setup program:
+double-click **Uninstall.bat** (Windows), **Uninstall.command** (Mac) or run
 **Uninstall-Linux.sh** (Linux). It removes the
 loader and its settings, and asks whether to delete your mods too (keeping them means a
 reinstall brings them back).

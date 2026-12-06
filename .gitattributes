@@ -4,3 +4,7 @@
 *.bat text eol=crlf
 *.glb binary
 *.png binary
+*.applescript text eol=lf
+*.icns binary
+*.ico binary
+*.jpg binary

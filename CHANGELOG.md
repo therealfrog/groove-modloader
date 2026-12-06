@@ -14,6 +14,14 @@
   "Loading" and a ring chasing its tail, instead of a frozen screen.
 - New example mod: Night Ride (splash screens only). The Horse uses the new layout.
 - Template: new layout, a splashscreens folder, and settings for a mod with only splash screens.
+- Windows setup program (GrooveModLoader-Setup.exe): a dark window that finds Groove by itself
+  (the game's installer, shortcuts, the usual folders), installs, updates and removes the loader,
+  and lists it in Windows' Apps settings. An update keeps the chosen opening picture.
+- Install.bat finds a Groove installed by the game's own installer.
+- Mac and Linux installers: they look for Groove by themselves (several places; a list to pick
+  from when there is more than one) and ask in windows (the Mac's own dialogs with the loader's
+  icon; zenity or kdialog on Linux) with a terminal fallback. An update keeps the chosen opening
+  picture and brings the new example mods.
 
 ## 1.2.0 (2026-12-05)
 - Mod template, a separate download (GrooveModTemplate): a mod with the standard settings filled
