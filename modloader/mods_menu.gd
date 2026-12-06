@@ -146,7 +146,7 @@ func _refresh() -> void:
 	if not loader.splashes.is_empty():
 		_section("Splash screens")
 		var now: String = loader.current_splash().get("key", "")
-		_choice("Plain", "Dark blue, no picture", now == "", func() -> void: loader.select_splash(""))
+		_choice("The game's own" if loader.game_has_own_splash() else "Plain", "The picture that comes with Groove" if loader.game_has_own_splash() else "Dark blue, no picture", now == "", func() -> void: loader.select_splash(""))
 		for sp in loader.splashes:
 			var id: String = sp.key
 			_choice(sp.name, "While the game opens (from the next start) and while levels load", now == id, func() -> void: loader.select_splash(id))

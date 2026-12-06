@@ -5,7 +5,7 @@ extends Node
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.3.1"
+const VERSION := "1.3.2"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -74,6 +74,8 @@ func _sync_boot_splash() -> void:
 	if cfg == "":
 		return
 	var want := PackedStringArray(["[application]", "boot_splash/show_image=false", BOOT_COLOUR, ""])
+	if game_has_own_splash():
+		want = PackedStringArray()        # the game opens on its own picture: leave it alone
 	var source: String = current_splash().get("opening", "")
 	if source != "":
 		# Godot wants a PNG; whatever picture the mod brings is saved as one.
@@ -240,12 +242,23 @@ func select(key: String) -> void:
 
 ## The splash screens in use ({key, name, opening, loading}), or {} for plain dark blue.
 func current_splash() -> Dictionary:
+	if splash == AUTO and game_has_own_splash():
+		return {}      # the game's own picture, until a mod's is picked
 	if splash == AUTO:
 		return splashes[0] if not splashes.is_empty() else {}
 	for s in splashes:
 		if s.key == splash:
 			return s
 	return {}
+
+
+## True when the game itself has a splash picture and a loading screen (newer Groove):
+## the loader then adds its own only when a mod brings splash screens.
+func game_has_own_splash() -> bool:
+	for c in ProjectSettings.get_global_class_list():
+		if c["class"] == "LoadingScreen":
+			return true
+	return false
 
 
 ## Pick a mod's splash screens by its id; "" for none.
@@ -311,7 +324,8 @@ func _on_node_added(node: Node) -> void:
 	# itself, which holds every frame until it is done: cover that with the loading screen.
 	if node.get_parent() == get_tree().root and node is Control and node.scene_file_path != "":
 		# (Not the first screen: the game is still opening then, under the opening splash.)
-		if Engine.get_process_frames() > 10 and _loading:
+		# (Nor when the game has its own loading screen and no mod brings another.)
+		if Engine.get_process_frames() > 10 and _loading and not (game_has_own_splash() and current_splash().is_empty()):
 			_loading.show_now()
 	if selected == "" or not node is Node3D:
 		return

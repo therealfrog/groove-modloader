@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 (2026-12-05)
+- A Groove that has its own splash picture and loading screen keeps them: the loader adds its
+  own only when a mod's splash screens are picked (no doubled loading screen, and the game's
+  opening picture is no longer hidden).
+
 ## 1.3.1 (2026-12-05)
 - Night Ride: the dark bar with a hard edge along the bottom of the pictures is gone.
 
