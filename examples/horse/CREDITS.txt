@@ -1,0 +1,5 @@
+Horse mod for Groove, by TheRealFrog.
+
+horse.glb: a saddled horse with Walk and Gallop animations, made by
+TheRealFrog with Tripo AI (tripo3d.ai), then slimmed for the game
+(30,000 triangles, colour texture only) with tools/slim_mount.py.

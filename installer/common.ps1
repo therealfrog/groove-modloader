@@ -1,0 +1,53 @@
+# Shared by install.ps1 and uninstall.ps1: finding the game's folder.
+$ErrorActionPreference = 'Stop'
+$MarkStart = '; >>> Groove Mod Loader (Uninstall.bat removes this block)'
+$MarkEnd = '; <<< Groove Mod Loader'
+
+function Test-GrooveFolder([string]$dir) {
+    if (-not $dir -or -not (Test-Path -LiteralPath $dir -PathType Container)) { return $false }
+    $proj = Join-Path $dir 'project.godot'
+    if ((Test-Path -LiteralPath $proj) -and (Select-String -LiteralPath $proj -Pattern 'config/name="Groove"' -SimpleMatch -Quiet)) { return $true }
+    # An exported game: Groove*.exe with its .pck beside it (or the pck inside the exe).
+    $exe = Get-ChildItem -LiteralPath $dir -Filter 'Groove*.exe' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    return [bool]$exe
+}
+
+function Find-GrooveFolder([string]$given, [string]$purpose) {
+    if ($given) {
+        $given = (Resolve-Path -LiteralPath $given).Path
+        if (Test-GrooveFolder $given) { return $given }
+        throw "That folder does not look like Groove (no Groove .exe or project.godot): $given"
+    }
+    # Unzipped straight into the game folder?
+    $parent = Split-Path -Parent $PSScriptRoot
+    foreach ($d in @($parent, (Split-Path -Parent $parent))) {
+        if (Test-GrooveFolder $d) { return $d }
+    }
+    # Ask: a folder picker.
+    Add-Type -AssemblyName System.Windows.Forms
+    while ($true) {
+        $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+        $dlg.Description = "Pick the Groove game folder (the one with Groove.exe) to $purpose"
+        $dlg.ShowNewFolderButton = $false
+        if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { throw 'Cancelled: no folder picked.' }
+        if (Test-GrooveFolder $dlg.SelectedPath) { return $dlg.SelectedPath }
+        [System.Windows.Forms.MessageBox]::Show("That folder has no Groove .exe in it. Pick the folder Groove is installed in.", 'Groove Mod Loader') | Out-Null
+    }
+}
+
+function Ask-YesNo([string]$question, [bool]$default) {
+    $hint = if ($default) { '[Y/n]' } else { '[y/N]' }
+    $a = Read-Host "$question $hint"
+    if (-not $a) { return $default }
+    return $a.Trim().ToLower().StartsWith('y')
+}
+
+function Write-Utf8([string]$path, [string]$text) {
+    [System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# override.cfg without our block (and without the blank line before it).
+function Remove-OurBlock([string]$text) {
+    $pattern = '(\r?\n)?' + [regex]::Escape($MarkStart) + '[\s\S]*?' + [regex]::Escape($MarkEnd) + '\r?\n?'
+    return [regex]::Replace($text, $pattern, '')
+}

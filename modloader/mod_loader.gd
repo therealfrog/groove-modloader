@@ -1,0 +1,172 @@
+extends Node
+## Groove Mod Loader. The installer adds this script to the game's override.cfg
+## as an autoload, so Godot starts it right after the game's own autoloads.
+## It finds the mods in <game>/mods/<mod>/mod.json, shows the Mods panel on the
+## home screen and swaps the rider's bike for the chosen mod bike on each ride.
+## It changes no file of the game: uninstalling removes it completely.
+
+const VERSION := "1.0.0"
+const SETTINGS := "user://mod_loader.cfg"
+const LOG := "user://mod_loader.log"
+
+signal mods_changed
+signal selection_changed
+
+var here: String                 ## this script's folder (<game>/modloader)
+var game_dir: String             ## the game's folder
+var mods_dir: String             ## <game>/mods
+var mods: Array = []             ## every mod found, broken ones too (see "errors")
+var bikes: Array = []            ## every bike of every working, enabled mod
+var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
+var disabled := {}               ## mod id -> true for mods switched off in the panel
+var _models := {}                ## model path -> GLTFState, so a ride reloads fast
+var _log_file: FileAccess
+var _Manifest: GDScript
+var _Controller: GDScript
+
+
+func _enter_tree() -> void:
+	name = "GrooveModLoader"
+	here = ProjectSettings.globalize_path((get_script() as Script).resource_path.get_base_dir())
+	game_dir = here.get_base_dir()
+	mods_dir = game_dir.path_join("mods")
+	_log_file = FileAccess.open(LOG, FileAccess.WRITE)
+
+
+func _ready() -> void:
+	_Manifest = load(here.path_join("manifest.gd"))
+	_Controller = load(here.path_join("bike_controller.gd"))
+	log_line("Groove Mod Loader %s (Godot %s); game folder %s" % [VERSION, Engine.get_version_info().string, game_dir])
+	_load_settings()
+	scan()
+	get_tree().node_added.connect(_on_node_added)
+	var menu: Node = load(here.path_join("mods_menu.gd")).new()
+	menu.loader = self
+	add_child(menu)
+
+
+func log_line(text: String) -> void:
+	print("[mods] ", text)
+	if _log_file:
+		_log_file.store_line(text)
+		_log_file.flush()
+
+
+## Find (again) every mod in the mods folder.
+func scan() -> void:
+	mods.clear()
+	bikes.clear()
+	_models.clear()
+	DirAccess.make_dir_recursive_absolute(mods_dir)
+	var dirs := DirAccess.get_directories_at(mods_dir)
+	var ids := {}
+	for d in dirs:
+		if d.begins_with("."):
+			continue
+		var mod: Dictionary = _Manifest.read(mods_dir.path_join(d), VERSION)
+		if ids.has(mod.id):
+			mod.errors.append("Another mod (folder \"%s\") already uses the id \"%s\"." % [ids[mod.id], mod.id])
+		ids[mod.id] = d
+		mod.enabled = not disabled.has(mod.id)
+		mods.append(mod)
+		for w in mod.warnings:
+			log_line("  warning in %s: %s" % [d, w])
+		if not mod.errors.is_empty():
+			for e in mod.errors:
+				log_line("  ERROR in %s: %s" % [d, e])
+			continue
+		log_line("Found %s %s by %s (%d bike%s)%s" % [mod.name, mod.version, mod.author, mod.bikes.size(),
+			"" if mod.bikes.size() == 1 else "s", "" if mod.enabled else " - switched off"])
+		if mod.enabled:
+			bikes.append_array(mod.bikes)
+	if selected != "" and get_bike(selected).is_empty():
+		log_line("The chosen bike %s is gone; riding the game's own." % selected)
+		selected = ""
+	mods_changed.emit()
+
+
+func get_bike(key: String) -> Dictionary:
+	for b in bikes:
+		if b.key == key:
+			return b
+	return {}
+
+
+func select(key: String) -> void:
+	selected = key
+	_save_settings()
+	log_line("Bike: %s" % (key if key != "" else "the game's own"))
+	selection_changed.emit()
+
+
+func set_enabled(mod_id: String, on: bool) -> void:
+	if on:
+		disabled.erase(mod_id)
+	else:
+		disabled[mod_id] = true
+	_save_settings()
+	scan()
+
+
+## A fresh copy of a mod's model, or null (and a log line) if it cannot load.
+func instance_model(bike: Dictionary) -> Node3D:
+	var path: String = bike.model_path
+	var state: GLTFState = _models.get(path)
+	var doc := GLTFDocument.new()
+	if state == null:
+		state = GLTFState.new()
+		var err := doc.append_from_file(path, state)
+		if err != OK:
+			log_line("Could not read %s (error %d)." % [path, err])
+			return null
+		_models[path] = state
+	var root := doc.generate_scene(state) as Node3D
+	if root == null:
+		log_line("Could not build %s." % path)
+	return root
+
+
+## Any node the game adds: when it is the rider, put the chosen bike under it.
+func _on_node_added(node: Node) -> void:
+	if selected == "" or not node is Node3D:
+		return
+	var s := node.get_script() as Script
+	if s == null or s.get_global_name() != "Rider":
+		return
+	var bike := get_bike(selected)
+	if bike.is_empty():
+		return
+	var snow := bool(node.get("fat_bike"))
+	if (bike.scenes == "not_snow" and snow) or (bike.scenes == "snow" and not snow):
+		log_line("%s is not used in this scene; riding the game's own bike." % bike.name)
+		return
+	node.ready.connect(_attach.bind(node, bike), CONNECT_ONE_SHOT)
+
+
+func _attach(rider: Node3D, bike: Dictionary) -> void:
+	var model := instance_model(bike)
+	if model == null:
+		return
+	var c: Node3D = _Controller.new()
+	c.name = "ModBike"
+	rider.add_child(c)
+	if not c.setup(self, rider, bike, model):
+		c.queue_free()
+		return
+	log_line("Riding %s." % bike.name)
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) != OK:
+		return
+	selected = str(cfg.get_value("mods", "bike", ""))
+	for id in cfg.get_value("mods", "disabled", []):
+		disabled[str(id)] = true
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("mods", "bike", selected)
+	cfg.set_value("mods", "disabled", disabled.keys())
+	cfg.save(SETTINGS)

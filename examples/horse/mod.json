@@ -1,0 +1,33 @@
+{
+  "id": "therealfrog.horse",
+  "name": "Horse",
+  "version": "1.0.0",
+  "author": "TheRealFrog",
+  "description": "Ride a saddled horse instead of a bike. It walks when you go slow and gallops when you go fast.",
+  "loader_version": ">=1.0.0",
+  "bikes": [
+    {
+      "id": "horse",
+      "name": "Horse",
+      "kind": "mount",
+      "model": "horse.glb",
+      "scenes": "all",
+      "transform": { "scale": 2.4, "rotation_degrees": [0, -90, 0], "offset": [0, 0, 0] },
+      "light": [0, 1.55, 0.95],
+      "rider": {
+        "seat": [0, 1.5, -0.2],
+        "lean_degrees": 12,
+        "hand_left": [0.16, 1.72, 0.22],
+        "hand_right": [-0.16, 1.72, 0.22],
+        "foot_left": [0.6, 0.85, -0.12],
+        "foot_right": [-0.6, 0.85, -0.12],
+        "follow_bone": "tripo::Spine_0"
+      },
+      "animations": [
+        { "name": "Walk", "from_kmh": 0, "normal_kmh": 9 },
+        { "name": "Gallop", "from_kmh": 16, "normal_kmh": 28 }
+      ],
+      "stop_below_kmh": 0.8
+    }
+  ]
+}
