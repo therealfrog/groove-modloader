@@ -1,0 +1,7 @@
+# Should Groove load this mod?
+#
+#   load = no     not yet (you are still building it)
+#   load = yes    yes! The game checks it first. If something is wrong,
+#                 the Mods panel tells you what to fix.
+
+load = no

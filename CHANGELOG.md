@@ -1,8 +1,13 @@
 # Changelog
 
 ## 1.2.0 (2026-12-05)
-- Mod template, a separate download (GrooveModTemplate): a mod with most settings filled in,
-  a how-to text file, a bike version of the settings and a zip helper.
+- Mod template, a separate download (GrooveModTemplate): a mod with the standard settings filled
+  in and the modder's own parts left empty, a how-to text file, a bike version of the settings
+  and a zip helper.
+- `load.txt` in a mod (`load = yes` / `load = no`): the mod's own switch. With `no` it waits;
+  with `yes` it loads if it is good.
+- A mod that should load but cannot: the Mods panel opens by itself on the home screen and lists
+  what to fix, with plain messages for settings left empty. Such mods are listed first.
 - Mods panel restyled to match the game's menus: bike cards with a round marker, the game's
   On / Off switch, larger text, a taller panel. It follows the game's look, pixel or glass.
 

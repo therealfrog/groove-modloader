@@ -11,6 +11,7 @@ var _dim: ColorRect
 var _panel: Control
 var _body: VBoxContainer
 var _check := 0.0
+var _told := false               ## the panel has opened itself once to show broken mods
 
 const CYAN := Color("00b7f5")
 const YELLOW := Color("feb801")
@@ -45,6 +46,11 @@ func _process(delta: float) -> void:
 	_check = 0.25
 	var home := _on_home_screen()
 	_button.visible = home and _panel == null
+	_button.text = "Mods" if loader.problems == 0 else "Mods  ·  %d problem%s" % [loader.problems, "" if loader.problems == 1 else "s"]
+	# A mod that should load but cannot: say so as soon as the menu is up, once.
+	if home and _panel == null and loader.problems > 0 and not _told:
+		_told = true
+		_open()
 	if _panel and not home:
 		_close()
 
@@ -138,7 +144,12 @@ func _refresh() -> void:
 	_section("Installed mods")
 	if loader.mods.is_empty():
 		_label(_body, "No mods yet. Put a mod's .zip file in the mods folder, then press Reload.", 15, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for m in loader.mods:
+	# Mods that need fixing come first, then the ones waiting on their load.txt.
+	var rows: Array = loader.mods.duplicate()
+	var rank := func(m: Dictionary) -> int:
+		return 0 if (not m.errors.is_empty() and not m.get("hold", false)) else (1 if m.get("hold", false) else 2)
+	rows.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	for m in rows:
 		_mod_row(m)
 
 
@@ -211,7 +222,8 @@ func _mod_row(m: Dictionary) -> void:
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(gap)
-	if m.errors.is_empty():
+	var hold: bool = m.get("hold", false)
+	if m.errors.is_empty() and not hold:
 		if _style and _style.has_method("segmented"):   # the On / Off switch the game's Settings use
 			_style.segmented(top, ["On", "Off"], 0 if m.enabled else 1, func(i: int) -> void: loader.set_enabled(m.id, i == 0))
 		else:
@@ -221,15 +233,20 @@ func _mod_row(m: Dictionary) -> void:
 			t.tooltip_text = "Switch this mod on or off"
 			t.toggled.connect(func(on: bool) -> void: loader.set_enabled(m.id, on))
 			top.add_child(t)
-	_label(v, "by %s · %s" % [m.author, m.get("source", m.dir.get_file())], 13, 500, DIM)
+	var source: String = m.get("source", m.dir.get_file())
+	_label(v, source if str(m.author).strip_edges() in ["", "?"] else "by %s · %s" % [m.author, source], 13, 500, DIM)
 	if m.description != "":
 		_label(v, m.description, 14, 500, TEXT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if hold:
+		_label(v, "Not loading: the load.txt in this mod says \"load = no\". Change it to \"load = yes\" when the mod is ready.", 13, 500, YELLOW).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not m.errors.is_empty():
+		_label(v, "This mod cannot load yet. Fix %s in its settings.json, zip it again and press Reload:" % ("this" if m.errors.size() == 1 else "these"), 13, 700, RED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for e in m.errors:
 		_label(v, "✕ " + e, 13, 500, RED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for w in m.warnings:
 		_label(v, "! " + w, 13, 500, YELLOW).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if m.errors.is_empty() and m.warnings.is_empty():
-		_label(v, "✓ Working", 13, 500, GREEN)
+	if m.errors.is_empty() and not hold:
+		_label(v, "✓ Working" if m.warnings.is_empty() else "✓ Loaded, with the small things above", 13, 500, GREEN)
 
 
 func _mod_of(id: String) -> Dictionary:

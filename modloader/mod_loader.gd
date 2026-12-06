@@ -18,6 +18,7 @@ var game_dir: String             ## the game's folder
 var mods_dir: String             ## <game>/mods
 var mods: Array = []             ## every mod found, broken ones too (see "errors")
 var bikes: Array = []            ## every bike of every working, enabled mod
+var problems := 0                ## mods that were asked to load but have errors
 var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
 var disabled := {}               ## mod id -> true for mods switched off in the panel
 var _models := {}                ## model path -> GLTFState, so a ride reloads fast
@@ -64,6 +65,7 @@ func scan() -> void:
 		if f.get_extension().to_lower() == "zip":
 			found.append([f, _unzip(mods_dir.path_join(f))])
 	var ids := {}
+	problems = 0
 	for entry in found:
 		var d: String = entry[0]
 		var mod: Dictionary
@@ -83,10 +85,12 @@ func scan() -> void:
 		if not mod.errors.is_empty():
 			for e in mod.errors:
 				log_line("  ERROR in %s: %s" % [d, e])
+			if not mod.get("hold", false):
+				problems += 1
 			continue
 		log_line("Found %s %s by %s (%d bike%s)%s" % [mod.name, mod.version, mod.author, mod.bikes.size(),
-			"" if mod.bikes.size() == 1 else "s", "" if mod.enabled else " - switched off"])
-		if mod.enabled:
+			"" if mod.bikes.size() == 1 else "s", " - its load.txt says load = no" if mod.get("hold", false) else ("" if mod.enabled else " - switched off")])
+		if mod.enabled and not mod.get("hold", false):
 			bikes.append_array(mod.bikes)
 	if selected != "" and get_bike(selected).is_empty():
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)

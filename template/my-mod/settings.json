@@ -1,16 +1,16 @@
 {
-  "id": "yourname.my-mod",
-  "name": "My Mod",
+  "id": "",
+  "name": "",
   "version": "1.0.0",
-  "author": "Your name",
-  "description": "One or two sentences that show up in the Mods panel.",
-  "loader_version": ">=1.1.0",
+  "author": "",
+  "description": "",
+  "loader_version": ">=1.2.0",
   "bikes": [
     {
-      "id": "my-animal",
-      "name": "My Animal",
+      "id": "",
+      "name": "",
       "kind": "mount",
-      "model": "models/my-model.glb",
+      "model": "",
       "scenes": "all",
       "cel_shade": true,
       "transform": { "scale": 1.0, "rotation_degrees": [0, 0, 0], "offset": [0, 0, 0] },
@@ -26,8 +26,8 @@
         "bounce": 0.03
       },
       "animations": [
-        { "name": "Walk", "from_kmh": 0, "normal_kmh": 5 },
-        { "name": "Run", "from_kmh": 8, "normal_kmh": 25 }
+        { "name": "", "from_kmh": 0, "normal_kmh": 5 },
+        { "name": "", "from_kmh": 8, "normal_kmh": 25 }
       ],
       "idle_animation": "",
       "stop_below_kmh": 0.8

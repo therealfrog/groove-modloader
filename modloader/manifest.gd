@@ -10,6 +10,31 @@ const FILES := ["settings.json", "mod.json"]
 const PLACEMENTS := ["footfall", "distance"]
 const DUSTS := ["feet", "game", "none"]
 const ID_CHARS := "abcdefghijklmnopqrstuvwxyz0123456789_.-"
+const LOAD_FILE := "load.txt"
+const YES := ["yes", "true", "on", "1"]
+const NO := ["no", "false", "off", "0"]
+
+
+## A mod's own switch: load.txt beside settings.json with the line "load = yes"
+## or "load = no" (lines starting with # are notes). Returns "yes", "no", or ""
+## when there is no such file (the mod loads, as mods without one always did).
+static func load_switch(dir: String, mod: Dictionary) -> String:
+	var path := dir.path_join(LOAD_FILE)
+	if not FileAccess.file_exists(path):
+		return ""
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		line = line.strip_edges()
+		if line == "" or line.begins_with("#") or not line.to_lower().begins_with("load"):
+			continue
+		var value := line.substr(4).strip_edges().trim_prefix("=").trim_prefix(":").strip_edges().to_lower()
+		if value in YES:
+			return "yes"
+		if value in NO:
+			return "no"
+		mod.warnings.append("load.txt says \"%s\"; it should say \"load = yes\" or \"load = no\". Loading the mod." % line)
+		return "yes"
+	mod.warnings.append("load.txt has no \"load = yes\" or \"load = no\" line. Loading the mod.")
+	return "yes"
 
 
 ## The settings file in a mod's folder, or "".
@@ -23,7 +48,8 @@ static func settings_path(dir: String) -> String:
 ## Parse <dir>/settings.json. Returns a mod Dictionary; check its "errors".
 static func read(dir: String, loader_version: String) -> Dictionary:
 	var mod := {"dir": dir, "id": dir.get_file(), "name": dir.get_file(), "version": "?", "author": "?",
-		"description": "", "bikes": [], "errors": [], "warnings": []}
+		"description": "", "bikes": [], "errors": [], "warnings": [], "hold": false}
+	mod.hold = load_switch(dir, mod) == "no"
 	var path := settings_path(dir)
 	if path == "":
 		mod.errors.append("No settings.json in this zip.")
@@ -37,12 +63,22 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		mod.errors.append("%s must be one { ... } object." % path.get_file())
 		return mod
 	mod.id = _text(d, "id", "", mod)
-	if mod.id == "" or not _is_id(mod.id):
-		mod.errors.append("\"id\" is needed: lower-case letters, digits and . _ - only (like \"yourname.horse\").")
+	if mod.id == "":
+		mod.errors.append("\"id\" is empty. Type a short name for your mod between its quotes, your name first, like \"yourname.horse\".")
+		mod.id = dir.get_file()
+	elif not _is_id(mod.id):
+		mod.errors.append("\"id\" can only have lower-case letters, digits and . _ - (like \"yourname.horse\"), no spaces or capitals.")
 	mod.name = _text(d, "name", mod.id, mod)
+	if mod.name.strip_edges() == "":
+		mod.errors.append("\"name\" is empty. Type the name people will see between its quotes.")
+		mod.name = dir.get_file()
 	mod.version = _text(d, "version", "1.0.0", mod)
 	mod.author = _text(d, "author", "unknown", mod)
+	if mod.author.strip_edges() == "":
+		mod.errors.append("\"author\" is empty. Type your name between its quotes.")
 	mod.description = _text(d, "description", "", mod)
+	if d.has("description") and mod.description.strip_edges() == "":
+		mod.warnings.append("\"description\" is empty. A sentence about the mod looks good in the Mods panel.")
 	var needs := _text(d, "loader_version", ">=1.0.0", mod)
 	if not version_ok(loader_version, needs):
 		mod.errors.append("Needs mod loader %s; this is %s. Update the mod loader." % [needs, loader_version])
@@ -72,18 +108,27 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 		return {}
 	var b := {}
 	b.id = str(src.get("id", ""))
-	if b.id == "" or not _is_id(b.id):
-		mod.errors.append("%s needs an \"id\" (lower-case letters, digits, . _ -)." % where)
+	if b.id == "":
+		mod.errors.append("In \"bikes\", the \"id\" is empty. Type a short name for the thing you ride, like \"horse\".")
+		return {}
+	if not _is_id(b.id):
+		mod.errors.append("%s: its \"id\" can only have lower-case letters, digits and . _ - (no spaces or capitals)." % where)
 		return {}
 	where = "bike \"%s\"" % b.id
 	b.name = str(src.get("name", b.id))
+	if b.name.strip_edges() == "":
+		mod.errors.append("%s: \"name\" is empty. Type the name shown in the bike picker." % where)
+		b.name = b.id
 	b.kind = str(src.get("kind", "bike"))
 	if b.kind not in KINDS:
 		mod.errors.append("%s: \"kind\" must be \"bike\" (wheels and pedals) or \"mount\" (an animal or anything that walks)." % where)
 		return {}
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
-	if b.model == "" or not FileAccess.file_exists(model_path):
+	if b.model == "":
+		mod.errors.append("%s: \"model\" is empty. Put your .glb file in the models folder and write it here, like \"models/horse.glb\"." % where)
+		return {}
+	if not FileAccess.file_exists(model_path):
 		mod.errors.append("%s: model file \"%s\" not found in the mod zip (paths start at settings.json, like \"models/horse.glb\")." % [where, b.model])
 		return {}
 	if b.model.get_extension().to_lower() not in ["glb", "gltf"]:
@@ -139,7 +184,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	if typeof(anims) == TYPE_ARRAY:
 		for a in anims:
 			if typeof(a) != TYPE_DICTIONARY or str(a.get("name", "")) == "":
-				mod.warnings.append("%s: each animation needs a \"name\"." % where)
+				mod.warnings.append("%s: an animation has an empty \"name\". Type the animation's name from the model (like \"Walk\"), or it will not play." % where)
 				continue
 			var normal := 10.0
 			if a.has("normal_kmh"):

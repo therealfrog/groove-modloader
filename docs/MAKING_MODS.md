@@ -17,6 +17,10 @@ mods/
     CREDITS.txt          who made what (recommended)
 ```
 
+Optional: a `load.txt` beside `settings.json` with the line `load = no` keeps the mod from
+loading while you build it (`load = yes`, or no file, loads it). A mod that should load but has
+mistakes is not loaded: the Mods panel opens by itself and lists what to fix.
+
 `settings.json` may sit at the top of the zip or inside one folder in it. File names in
 it start from where `settings.json` is, like `"models/horse.glb"`. To share a mod, zip
 those files and send the zip; people drop it in their mods folder and press Reload.

@@ -3,10 +3,11 @@
 ==============================================================================
 
 A Groove mod swaps the bike for something else: a horse, a dragon, a different
-bike. This folder is a mod with most things already filled in. You change a
-few lines, drop in your 3D model, zip it, done.
+bike. This folder is a mod with the boring parts already filled in. The parts
+only YOU can know (its name, your name, your model) are left EMPTY, like
+this:   "name": ""   You type between the quotes:   "name": "Dragon"
 
-You need the Groove Mod Loader installed in your game first (1.1.0 or newer).
+You need the Groove Mod Loader installed in your game first (1.2.0 or newer).
 
 
 WHAT IS IN THIS FOLDER
@@ -15,6 +16,7 @@ WHAT IS IN THIS FOLDER
   HOW_TO_MAKE_A_MOD.txt      this file
   my-mod/                    YOUR MOD. Everything in here goes in the zip.
     settings.json            the settings: name, speeds, where the rider sits
+    load.txt                 the switch: load this mod, or not yet
     models/                  your 3D model goes here
     trails/                  (optional) a picture of the prints it leaves
     CREDITS.txt              who made what
@@ -25,30 +27,47 @@ WHAT IS IN THIS FOLDER
     make-zip-mac-linux.sh        the same for Mac and Linux
 
 
-THE 6 STEPS
+THE 7 STEPS
 -----------
 
 1. PUT YOUR MODEL IN
-   Copy your model into  my-mod/models/  and name it  my-model.glb
+   Copy your model into  my-mod/models/
    It has to be a .glb or .gltf file.
 
 2. OPEN  my-mod/settings.json  in any text editor (Notepad works).
 
-3. CHANGE THE LINES MARKED "MUST CHANGE" in the list below.
+3. FILL IN THE EMPTY ONES. Every  ""  with nothing in it is yours to fill:
+   they are marked "FILL IN" in the list below. Then look at the ones
+   marked "CHECK".
 
-4. MAKE THE ZIP
+4. SWITCH IT ON
+   Open  my-mod/load.txt  and change   load = no   to   load = yes
+
+5. MAKE THE ZIP
    Windows: double-click  extras/make-zip-windows.bat
    Or by hand: open my-mod, select everything INSIDE it, and zip that.
    (settings.json should be at the top of the zip.)
    You can rename the zip to anything, like  dragon.zip
 
-5. PUT THE ZIP IN GROOVE'S MODS FOLDER
+6. PUT THE ZIP IN GROOVE'S MODS FOLDER
    In the game: Mods button -> "Open mods folder". Drop the zip in.
    It must stay a zip. Loose folders are not read.
 
-6. PRESS "Reload" IN THE MODS PANEL and pick your mod under "Bike".
-   If something is wrong, the panel tells you in red (broken) or yellow
-   (small mistake). Fix it, zip again, press Reload again.
+7. PRESS "Reload" IN THE MODS PANEL and pick your mod under "Bike".
+
+
+THE LOAD SWITCH (load.txt)
+--------------------------
+
+  load = no     The game does not load the mod. The Mods panel says it is
+                waiting. Use this while you are still building it.
+  load = yes    The game checks the mod. If everything is good, it loads.
+                If something is wrong or still empty, it does NOT load, and
+                the Mods panel opens by itself when the game starts and
+                tells you, in red, exactly what to fix.
+
+Yellow lines in the panel are small things: the mod still loads.
+After fixing something: zip again, put the new zip in, press Reload.
 
 
 SETTINGS.JSON, LINE BY LINE
@@ -60,28 +79,28 @@ it is. Text goes in "quotes", numbers do not. If the game says
 
 About the mod (top of the file):
 
-  "id"            MUST CHANGE. Your mod's secret name. Only small letters,
+  "id"            FILL IN. Your mod's secret name. Only small letters,
                   numbers and . _ -   Put your name first: "jack.dragon"
                   Two mods can never have the same id.
-  "name"          MUST CHANGE. The name people see in the Mods panel.
+  "name"          FILL IN. The name people see in the Mods panel.
   "version"       Start at "1.0.0". Make it bigger each time you update.
-  "author"        MUST CHANGE. You.
-  "description"   MUST CHANGE. One or two sentences about the mod.
+  "author"        FILL IN. You.
+  "description"   FILL IN. One or two sentences about the mod.
   "loader_version"  Leave it. It says which mod loader the mod needs.
 
 About the thing you ride (inside "bikes"):
 
-  "id"            MUST CHANGE. Short name, same letter rules: "dragon"
-  "name"          MUST CHANGE. The name in the bike picker.
+  "id"            FILL IN. Short name, same letter rules: "dragon"
+  "name"          FILL IN. The name in the bike picker.
   "kind"          "mount" = anything that walks or runs (already filled in).
                   "bike"  = wheels and pedals. For a bike, copy
                   extras/settings-for-a-bike.json over settings.json instead.
-  "model"         Where the model is. Leave it if you named it my-model.glb
+  "model"         FILL IN. Your model file: "models/dragon.glb"
   "scenes"        "all" = every map. "not_snow" = every map but the snow.
                   "snow" = only the snow.
   "cel_shade"     true = the game's cartoon shading. Leave it.
 
-  "transform"     MUST CHECK. Makes the model the right size and direction.
+  "transform"     CHECK. Makes the model the right size and direction.
       "scale"              1.0 = as it is. 2.0 = twice as big.
       "rotation_degrees"   Turns it. If it runs sideways, try [0, -90, 0]
                            or [0, 90, 0]. Backwards: [0, 180, 0].
@@ -94,7 +113,7 @@ Where the rider sits (inside "rider"):
   measured in metres from the ground under the middle of the animal.
   Left is plus, up is plus, forward is plus.
 
-  "seat"          MUST CHECK. Where the rider's hips go. The middle number
+  "seat"          CHECK. Where the rider's hips go. The middle number
                   is how high the saddle is.
   "lean_degrees"  How far the rider leans forward. 0 = sitting straight up.
   "hand_left" / "hand_right"   Where the hands hold on.
@@ -108,8 +127,9 @@ Where the rider sits (inside "rider"):
 
 How it moves (inside "animations"):
 
-  MUST CHANGE. One line for each animation in your model.
-  "name"          The animation's name exactly as it is in the model.
+  One line for each animation in your model.
+  "name"          FILL IN. The animation's name exactly as it is in the
+                  model (like "Walk"). Delete a line you do not need.
   "from_kmh"      It plays from this speed up. Walk from 0, Run from 8.
   "normal_kmh"    The speed the animation looks right at. If the feet slide
                   on the ground, change this number until they do not.

@@ -1,5 +1,5 @@
-Put your 3D model in this folder and name it  my-model.glb
-(or keep your own name and change "model" in settings.json to match).
+Put your 3D model in this folder, then write its name in settings.json on
+the "model" line, like this:   "model": "models/dragon.glb"
 
 - It must be a .glb or .gltf file.
 - Keep it light: about 30,000 triangles and one colour picture of 1024 pixels.

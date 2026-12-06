@@ -1,6 +1,6 @@
 {
   "trail": {
-    "image": "trails/my-print.svg",
+    "image": "",
     "size": [0.2, 0.2],
     "placement": "footfall",
     "every_m": 0.5,
