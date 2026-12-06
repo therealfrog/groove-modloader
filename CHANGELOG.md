@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 (2026-12-05)
+- Night Ride: the dark bar with a hard edge along the bottom of the pictures is gone.
+
 ## 1.3.0 (2026-12-05)
 - Mods can add splash screens: `splashscreens/opening.png` (while the game opens) and
   `splashscreens/loading.png` (while a level loads). Both are needed. Pick them in the Mods
