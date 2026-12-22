@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-21)
+- In a Groove with a Character screen, the mods' characters are listed there with the game's
+  bikes, and the Mods panel no longer has its own Character list. Riders in multiplayer who
+  do not have the mod see the game's bike instead. Older Groove works as before.
+
 ## 1.3.2 (2026-12-05)
 - A Groove that has its own splash picture and loading screen keeps them: the loader adds its
   own only when a mod's splash screens are picked (no doubled loading screen, and the game's
