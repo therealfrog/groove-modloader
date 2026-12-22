@@ -3,12 +3,9 @@ extends Node
 ## as an autoload, so Godot starts it right after the game's own autoloads.
 ## It finds the mods, one .zip each with a settings.json inside, in <game>/mods, shows the Mods panel on the
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
-## In a Groove with a Character screen (CharacterLook), the mods' characters are
-## listed there with the game's bikes instead, and the game asks for them; riders
-## who do not have the mod see the game's bike.
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.4.0"
+const VERSION := "1.3.2"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -178,7 +175,6 @@ func scan() -> void:
 	if selected != "" and get_bike(selected).is_empty():
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)
 		selected = ""
-	_register_with_game()
 	mods_changed.emit()
 	if _loading:
 		_loading.reset()
@@ -322,39 +318,6 @@ func instance_model(bike: Dictionary) -> Node3D:
 	return root
 
 
-## The game's CharacterLook class (newer Groove), or null for an older game.
-func game_characters() -> GDScript:
-	for c in ProjectSettings.get_global_class_list():
-		if c["class"] == "CharacterLook":
-			return load(c["path"]) as GDScript
-	return null
-
-
-## A newer Groove picks characters in its own Character screen: list every
-## working mod's characters there. The game then calls back when a rider uses one.
-func _register_with_game() -> void:
-	var looks := game_characters()
-	if looks == null:
-		return
-	for m in mods:
-		looks.unregister_mod(str(m.id))
-	for b in bikes:
-		var bike: Dictionary = b
-		looks.register_mod_bike(str(bike.mod_id), str(bike.key).trim_prefix(str(bike.mod_id) + "/"), str(bike.name),
-			func(rider: Node3D) -> Node3D: return _attach_now(rider, bike))
-	log_line("Listed %d character%s in the game's Character screen." % [bikes.size(), "" if bikes.size() == 1 else "s"])
-
-
-## The game asks for a mod character on a rider (CharacterLook): put it on, or
-## null when it is not used in this scene (the game's bike stays).
-func _attach_now(rider: Node3D, bike: Dictionary) -> Node3D:
-	var snow := bool(rider.get("fat_bike"))
-	if (bike.scenes == "not_snow" and snow) or (bike.scenes == "snow" and not snow):
-		log_line("%s is not used in this scene; riding the game's own bike." % bike.name)
-		return null
-	return _attach(rider, bike)
-
-
 ## Any node the game adds: when it is the rider, put the chosen bike under it.
 func _on_node_added(node: Node) -> void:
 	# A new screen (the ride, the summary, back to the menu) is about to build
@@ -364,8 +327,8 @@ func _on_node_added(node: Node) -> void:
 		# (Nor when the game has its own loading screen and no mod brings another.)
 		if Engine.get_process_frames() > 10 and _loading and not (game_has_own_splash() and current_splash().is_empty()):
 			_loading.show_now()
-	if selected == "" or not node is Node3D or game_characters() != null:
-		return      # (a newer Groove asks for the character itself: _register_with_game)
+	if selected == "" or not node is Node3D:
+		return
 	var s := node.get_script() as Script
 	if s == null or s.get_global_name() != "Rider":
 		return
@@ -379,18 +342,17 @@ func _on_node_added(node: Node) -> void:
 	node.ready.connect(_attach.bind(node, bike), CONNECT_ONE_SHOT)
 
 
-func _attach(rider: Node3D, bike: Dictionary) -> Node3D:
+func _attach(rider: Node3D, bike: Dictionary) -> void:
 	var model := instance_model(bike)
 	if model == null:
-		return null
+		return
 	var c: Node3D = _Controller.new()
 	c.name = "ModBike"
 	rider.add_child(c)
 	if not c.setup(self, rider, bike, model):
 		c.queue_free()
-		return null
+		return
 	log_line("Riding %s." % bike.name)
-	return c
 
 
 func _load_settings() -> void:

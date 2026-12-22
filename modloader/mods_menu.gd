@@ -135,19 +135,13 @@ func _refresh() -> void:
 		return
 	for c in _body.get_children():
 		c.queue_free()
-	if loader.game_characters() != null:
-		# A newer Groove lists the mods' characters in its own Character screen.
-		if not loader.bikes.is_empty():
-			var note := _label(_body, "Pick mod characters in Groove's Character screen, with the bikes.", 15, 500, DIM)
-			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	else:
-		_section("Character")
-		_choice("The game's own bike", "Fat bike in the snow, city bike everywhere else", loader.selected == "", func() -> void: loader.select(""))
-		for b in loader.bikes:
-			var where: String = {"all": "every scene", "not_snow": "every scene but the snow", "snow": "the snow only"}[b.scenes]
-			var mod := _mod_of(b.mod_id)
-			var key: String = b.key
-			_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], loader.selected == key, func() -> void: loader.select(key))
+	_section("Character")
+	_choice("The game's own bike", "Fat bike in the snow, city bike everywhere else", loader.selected == "", func() -> void: loader.select(""))
+	for b in loader.bikes:
+		var where: String = {"all": "every scene", "not_snow": "every scene but the snow", "snow": "the snow only"}[b.scenes]
+		var mod := _mod_of(b.mod_id)
+		var key: String = b.key
+		_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], loader.selected == key, func() -> void: loader.select(key))
 	# Splash screens: the picture while the game opens and while a level loads.
 	if not loader.splashes.is_empty():
 		_section("Splash screens")
