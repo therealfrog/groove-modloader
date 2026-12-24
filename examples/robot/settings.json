@@ -1,16 +1,12 @@
 {
   "id": "therealfrog.robot",
   "name": "Robot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TheRealFrog",
   "description": "Be a robot! Pick it in the Character screen under Body, on any bike.",
-  "loader_version": ">=1.4.0",
-  "characters": [
-    {
-      "id": "robot",
-      "name": "Robot",
-      "kind": "person",
-      "model": "characters/models/robot.glb"
-    }
-  ]
+  "loader_version": ">=1.5.0",
+  "person": {
+    "id": "robot",
+    "name": "Robot"
+  }
 }

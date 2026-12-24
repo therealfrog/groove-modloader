@@ -1,0 +1,31 @@
+Want to add something to RIDE: a horse, a dragon, a different bike? Put ONE
+.glb (or .gltf) model in this folder. The mod loader finds it by itself.
+
+- Keep it light: about 30,000 triangles and one colour picture of 1024 pixels.
+- An animal needs its walking / running animations inside the model file.
+- A bike needs two wheel parts called WheelFront and WheelRear so they can spin.
+- Prints or tyre marks on the ground go in the trails folder in here.
+
+No model here = your mod has nothing to ride. That is fine.
+You can delete this text file.
+
+
+DOES IT HAVE WHEELS AND PEDALS?
+settings.json starts out ready for an ANIMAL. For a bike, open settings.json
+and replace the whole "bike" part, from   "bike": {   down to the   },   just
+above "person", with this:
+
+  "bike": {
+    "kind": "bike",
+    "scenes": "all",
+    "transform": { "scale": 1.0, "rotation_degrees": [0, 0, 0], "offset": [0, 0, 0] },
+    "wheels": { "nodes": ["WheelFront", "WheelRear"], "radius": 0.34 },
+    "rider": {
+      "seat": [0, 1.0, -0.14],
+      "lean_degrees": 43,
+      "hand_left": [0.27, 1.05, 0.47],
+      "hand_right": [-0.27, 1.05, 0.47],
+      "crank_center": [0, 0.34, 0],
+      "game_cranks": true
+    }
+  },

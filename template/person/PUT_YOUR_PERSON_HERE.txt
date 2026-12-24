@@ -1,0 +1,9 @@
+Want to add someone to BE: a robot, an alien, a knight, you? Put ONE .glb (or
+.gltf) model in this folder. The mod loader finds it by itself.
+
+- It needs a skeleton (bones) so it can move. mixamo.com can add one for free.
+- Standing with its arms out (a T-pose or an A-pose) is best.
+- You pick it in Groove's Character screen, under Body.
+
+No model here = your mod has no person. That is fine.
+You can delete this text file.

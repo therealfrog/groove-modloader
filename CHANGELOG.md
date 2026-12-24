@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+- Simpler mod folders: `settings.json` at the top, and a folder for each part: `bike` (with its
+  `trails` inside), `person` and `splashscreens`. Older mods still work as they are.
+- Less to write: the model is found by itself, and `"bike": { }` and `"person": { }` in
+  settings.json take the place of the `"characters"` list (still there for mods with several).
+  A part with no model in its folder is skipped.
+- The template is now the mod folder itself, with one settings.json for everything. The
+  `extras` and `my-mod` folders are gone.
+
 ## 1.4.0 (2026-12-23)
 - In a Groove with a Character screen, the mods' characters are listed there with the game's
   bikes, and the Mods panel no longer has its own Character list. Riders in multiplayer who

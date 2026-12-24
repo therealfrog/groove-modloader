@@ -1,0 +1,20 @@
+OPTIONAL. Want what you ride to leave prints on the ground (hoofprints, paw
+prints, a tyre pattern)? Put ONE picture in this folder: a .svg or a .png.
+
+- Draw it seen from above, with the TOP of the picture pointing forward.
+- Draw it bold. Thin lines disappear a few metres away.
+- That is all: the mod loader finds it and stamps it by itself.
+
+No picture here = no custom trail (the game's normal tyre line stays).
+You can delete this text file.
+
+
+ONLY if you want to change how it looks: open settings.json and add this line
+inside the "bike" part, right under the line that says "scenes":
+
+    "trail": { "size": [0.2, 0.2], "opacity": 0.85, "max_marks": 80, "dust": "feet" },
+
+  "size"        how wide and how long one print is, in metres
+  "opacity"     how solid it is: 0 = invisible, 1 = solid
+  "max_marks"   how many prints stay on the ground
+  "dust"        "feet" = a puff at each print, "none" = no dust

@@ -15,8 +15,13 @@ const PICTURES := ["png", "jpg", "jpeg", "webp"]
 ## A mod's two splash pictures: "opening" while the game opens, "loading" while a level loads.
 const SPLASHES := ["opening", "loading"]
 const SPLASH_DIR := "splashscreens"
-## Where a trail picture is looked for when settings.json names none.
-const TRAIL_DIRS := ["characters/trails", "trails"]
+## The parts of a mod with a folder and a { ... } of their own in settings.json:
+## bike (something to ride) and person (someone to be). Both may be there;
+## one with no model in its folder is simply not used.
+const SECTIONS := ["bike", "person"]
+const MODELS := ["glb", "gltf"]
+## Where a trail picture is looked for when settings.json names none (the last two are older layouts).
+const TRAIL_DIRS := ["bike/trails", "characters/trails", "trails"]
 const YES := ["yes", "true", "on", "1"]
 const NO := ["no", "false", "off", "0"]
 
@@ -94,8 +99,13 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 	if typeof(bikes) != TYPE_ARRAY:
 		mod.errors.append("\"characters\" must be a [ ... ] list.")
 		return mod
+	bikes = bikes.duplicate()
+	for part: String in SECTIONS:
+		var one := _section(d.get(part, {}), part, mod)
+		if not one.is_empty():
+			bikes.append(one)
 	if bikes.is_empty() and mod.splash.is_empty() and mod.errors.is_empty():
-		mod.errors.append("This mod has nothing in it yet. Add a character to \"characters\" in settings.json, or put opening and loading pictures in the splashscreens folder.")
+		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike or person folder, or opening and loading pictures in the splashscreens folder.")
 		return mod
 	var seen := {}
 	for i in bikes.size():
@@ -110,6 +120,39 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		b["mod_id"] = mod.id
 		(mod.people if b.kind == "person" else mod.bikes).append(b)
 	return mod
+
+
+## A mod's "bike" or "person" part as one entry like those in "characters",
+## or {} when the mod does not use it. The model is the first one in the
+## part's folder, unless "model" names another; the name is the mod's own.
+static func _section(src, part: String, mod: Dictionary) -> Dictionary:
+	if typeof(src) != TYPE_DICTIONARY:
+		mod.errors.append("\"%s\" must be a { ... } part." % part)
+		return {}
+	var out: Dictionary = src.duplicate()
+	var model := str(out.get("model", ""))
+	if model == "":
+		var others := []
+		for f in _files_in(mod.dir.path_join(part)):
+			if f.get_extension().to_lower() in MODELS:
+				model = part + "/" + f
+				break
+			if f.get_extension().to_lower() in ["fbx", "obj", "blend", "dae", "stl"]:
+				others.append(f)
+		if model == "":
+			if not others.is_empty():
+				mod.errors.append("%s/%s: the model must be a .glb or .gltf file (Blender can save one: File > Export > glTF)." % [part, others[0]])
+			return {}
+	elif not FileAccess.file_exists(mod.dir.path_join(model)) and FileAccess.file_exists(mod.dir.path_join(part).path_join(model)):
+		model = part + "/" + model       # just the file's name
+	out.model = model
+	if str(out.get("id", "")) == "":
+		out.id = part
+	if str(out.get("name", "")).strip_edges() == "":
+		out.name = mod.name
+	if part == "person":
+		out.kind = "person"
+	return out
 
 
 static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
@@ -137,12 +180,12 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
 	if b.model == "":
-		mod.errors.append("%s: \"model\" is empty. Put your .glb file in the characters/models folder and write it here, like \"characters/models/horse.glb\"." % where)
+		mod.errors.append("%s: \"model\" is empty. Write where your .glb file is, like \"bike/horse.glb\"." % where)
 		return {}
 	if not FileAccess.file_exists(model_path):
-		mod.errors.append("%s: model file \"%s\" not found in the mod zip (paths start at settings.json, like \"characters/models/horse.glb\")." % [where, b.model])
+		mod.errors.append("%s: model file \"%s\" not found in the mod zip (paths start at settings.json, like \"bike/horse.glb\")." % [where, b.model])
 		return {}
-	if b.model.get_extension().to_lower() not in ["glb", "gltf"]:
+	if b.model.get_extension().to_lower() not in MODELS:
 		mod.errors.append("%s: the model must be a .glb or .gltf file." % where)
 		return {}
 	b.model_path = model_path
@@ -293,7 +336,7 @@ static func _trail(t, kind: String, mod: Dictionary, where: String) -> Dictionar
 		# Automatic: the first picture in the mod's trails folder.
 		for folder in TRAIL_DIRS:
 			var found := []
-			for f in DirAccess.get_files_at(mod.dir.path_join(folder)):
+			for f in _files_in(mod.dir.path_join(folder)):
 				if f.get_extension().to_lower() in ["svg", "png"]:
 					found.append(f)
 			if not found.is_empty():
@@ -406,6 +449,10 @@ static func compare(a: String, b: String) -> int:
 		if x != y:
 			return 1 if x > y else -1
 	return 0
+
+
+static func _files_in(dir: String) -> PackedStringArray:
+	return DirAccess.get_files_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray()
 
 
 static func _is_id(s: String) -> bool:

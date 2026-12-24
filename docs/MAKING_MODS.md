@@ -4,36 +4,36 @@ In a hurry? The [template](../template) folder (the groovemodtemplate.zip downlo
 Releases page) is a mod with most of this filled in, with a plain how-to text file.
 
 A mod is one **.zip file** in Groove's `mods` folder. It has to be a zip: loose folders
-are not read. A mod can bring **characters** (things to ride), **splash screens** (the pictures
-shown while the game opens and while a level loads), or both. Inside, everything has its place:
+are not read. A mod can bring a **bike** (anything to ride, animals too), a **person** (someone
+to be) and **splash screens** (the pictures shown while the game opens and while a level loads):
+any one of them, or all three. Each has its own folder, and `settings.json` sits beside them:
 
 ```
 mods/
   my-horse.zip
     settings.json        what the mod is, the speeds, everything the rider needs
     load.txt             optional switch: load = yes / load = no
-    characters/          only if the mod has characters
-      models/              3D models (.glb or .gltf)
-        horse.glb
-      trails/              trail pictures (.svg or .png)
+    CREDITS.txt          who made what (recommended)
+    bike/                something to ride: one 3D model (.glb or .gltf)
+      horse.glb
+      trails/              the print it leaves: one picture (.svg or .png)
         hoofprint.svg
-    splashscreens/       only if the mod has splash screens
+    person/              someone to be: one 3D model with a skeleton
+      robot.glb
+    splashscreens/       two pictures
       opening.png          while the game opens
       loading.png          while a level loads
-    CREDITS.txt          who made what (recommended)
 ```
 
-Leave out the folder you do not use: a character mod has no `splashscreens`, a splash-screen mod
-has no `characters` (and no `"characters"` in `settings.json`). A mod with neither is an error.
-(Mods made for 1.1 and 1.2, with `models/` and `trails/` at the top and `"bikes"` in the
-settings, still work.)
+A folder with nothing in it is skipped, so leave out what you do not use or keep it empty. A mod
+with nothing at all in it is an error.
 
 Optional: a `load.txt` beside `settings.json` with the line `load = no` keeps the mod from
 loading while you build it (`load = yes`, or no file, loads it). A mod that should load but has
 mistakes is not loaded: the Mods panel opens by itself and lists what to fix.
 
 `settings.json` may sit at the top of the zip or inside one folder in it. File names in
-it start from where `settings.json` is, like `"characters/models/horse.glb"`. To share a mod, zip
+it start from where `settings.json` is, like `"bike/horse.glb"`. To share a mod, zip
 those files and send the zip; people drop it in their mods folder and press Reload.
 (`mod.json`, the settings file's first name, still works.)
 
@@ -59,8 +59,9 @@ Speeds are in km/h. Angles are in degrees.
   "version": "1.0.0",
   "author": "Your name",
   "description": "One or two sentences for the Mods panel.",
-  "loader_version": ">=1.3.0",
-  "characters": [ { ...one character, see below... } ]
+  "loader_version": ">=1.5.0",
+  "bike": { ...something to ride, see below... },
+  "person": { ...someone to be, see below... }
 }
 ```
 
@@ -69,16 +70,19 @@ Speeds are in km/h. Angles are in degrees.
 | `id` | yes | Unique id: lower-case letters, digits, `.` `_` `-`. Put your name first. |
 | `name`, `version`, `author`, `description` | no | Shown in the Mods panel. |
 | `loader_version` | no | The loader versions this mod works with, like `>=1.0.0`. |
-| `characters` | for characters | One or more things to ride (a mod can add several). `bikes` is the old name and still works. Leave it out in a mod that only has splash screens. |
+| `bike` | to ride something | How the model in the `bike` folder looks, moves and seats its rider. |
+| `person` | no | Settings for the model in the `person` folder, if it needs any. |
 
-### A character
+Splash screens need nothing here.
+
+### The bike (or animal)
 
 | Field | Default | What it is |
 |---|---|---|
-| `id` | needed | Unique inside the mod. |
-| `name` | the id | Shown in the bike picker. |
-| `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon). `"person"`: someone who rides, see [A person](#a-person); the rest of this table is not for those. |
-| `model` | needed | The model file, like `"characters/models/horse.glb"`. |
+| `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon). |
+| `name` | the mod's name | Shown where you pick it. |
+| `id` | `"bike"` | Its own short id. Do not change it later, or people have to pick it again. |
+| `model` | the first `.glb` or `.gltf` in `bike/` | Only if there are several: which one, like `"bike/horse.glb"`. |
 | `scenes` | `"all"` | `"all"`, `"not_snow"` (the game's fat bike stays in the snow) or `"snow"`. |
 | `transform.scale` | `1` | A number, or `[x, y, z]`. |
 | `transform.rotation_degrees` | `[0,0,0]` | Turn the model so its front faces +Z. A model facing +X needs `[0, -90, 0]`. |
@@ -99,17 +103,20 @@ Someone to *be*, rather than something to ride: an alien, a robot, a knight, you
 listed beside Man and Woman under **Body** in Groove's Character screen and ride any bike
 (or mount). Any `.glb` or `.gltf` with a skeleton (rigged) works, dressed as it comes:
 
-```json
-{ "id": "robot", "name": "Robot", "kind": "person", "model": "characters/models/robot.glb" }
+```
+person/
+  robot.glb
 ```
 
-That is usually all. The game finds the bones by their names, turns the model to face
+That is usually all: nothing has to be written in `settings.json`. The game finds the bones by their names, turns the model to face
 forward, sizes it so its legs fit the bikes, and poses it; its own animations are not used.
 Bone names from Mixamo, Unreal, Blender's Rigify, VRM and Character Creator are known.
 
+If something needs changing, add a `"person"` part:
+
 | Field | Default | What it is |
 |---|---|---|
-| `id`, `name`, `model` | needed | As for the others. |
+| `id`, `name`, `model` | `"person"`, the mod's name, the model in `person/` | As for the bike. |
 | `size` | `1` | Bigger or smaller than the size that fits the bikes (0.3 to 1.5). Far from 1, feet or hands may not reach. |
 | `turn_degrees` | `0` | Turns the model, if it faces the wrong way after all. |
 | `bones` | found by name | Only for bones the Mods panel says it could not find: the game's name, then your model's, like `{ "head": "MyHeadBone" }`. |
@@ -163,7 +170,7 @@ The names are the model's animation names (any upper/lower case).
 
 A trail is one picture stamped flat on the ground again and again: a hoofprint, a paw, a
 tyre tread. **It works by itself:** put one `.svg` (or `.png`) in the mod's
-`characters/trails` folder and the loader
+`bike/trails` folder and the loader
 
 - stamps it where each foot comes down (mounts) or every half metre under the rear wheel (bikes),
 - finds the feet from the model (its lowest end bones: a horse's four hooves),
@@ -173,11 +180,11 @@ tyre tread. **It works by itself:** put one `.svg` (or `.png`) in the mod's
 Draw the picture seen from above, with its **top pointing the way the bike goes**, and
 draw it bold: the game shows chunky pixels, and thin lines vanish a few metres away.
 
-Only if you want something different, add a `"trail"` part to the bike in `settings.json`:
+Only if you want something different, add a `"trail"` part inside `"bike"` in `settings.json`:
 
 ```json
 "trail": {
-  "image": "characters/trails/hoofprint.svg",
+  "image": "bike/trails/hoofprint.svg",
   "size": [0.2, 0.2],
   "placement": "footfall",
   "feet": [ { "bone": "tripo::0_Left_Limb_2", "offset": [0, 0, 0.05] } ],
@@ -187,7 +194,7 @@ Only if you want something different, add a `"trail"` part to the bike in `setti
 
 | Field | Default | What it is |
 |---|---|---|
-| `image` | the first picture in `characters/trails/` | Which picture to stamp. |
+| `image` | the first picture in `bike/trails/` | Which picture to stamp. |
 | `size` | `[0.2, 0.2]` | Width and length of one stamp, in metres. |
 | `placement` | `footfall` for mounts, `distance` for bikes | `footfall`: one stamp each time a foot comes down. `distance`: one every `every_m` metres. |
 | `feet` | found from the model | For `footfall`: the bone of each foot, and an `offset` (rider space) from the bone to where the print goes. For `distance`: just `offset`s, the spots under the bike that leave stamps (default: under the rear wheel). |
@@ -242,3 +249,20 @@ Open the Mods panel. A broken mod shows its problems in red (it is not loaded) a
 mistakes in yellow (it loads with a default). The full log is `mod_loader.log` in Groove's
 user-data folder (`%APPDATA%\Groove` on Windows, `~/Library/Application Support/Groove`
 on a Mac, `~/.local/share/Groove` on Linux).
+
+## Several in one mod, and older mods
+
+A mod can also list any number of things to ride and people, instead of (or as well as) the
+`"bike"` and `"person"` parts. Here every one needs its own `id`, `name`, `kind` and `model`,
+and a person has `"kind": "person"`:
+
+```json
+"characters": [
+  { "id": "black", "name": "Black horse", "kind": "mount", "model": "bike/black.glb" },
+  { "id": "white", "name": "White horse", "kind": "mount", "model": "bike/white.glb" }
+]
+```
+
+They take the same fields as above. This is how mods were written before 1.5.0, and those still
+work as they are, with their files in `characters/models/` and `characters/trails/`, or in
+`models/` and `trails/` (1.1 and 1.2, where the list was called `"bikes"`).

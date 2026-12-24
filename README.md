@@ -85,14 +85,15 @@ reinstall brings them back).
 ## Making mods
 
 See [docs/MAKING_MODS.md](docs/MAKING_MODS.md): a mod is a .zip with a `settings.json`
-file, a `characters` folder (models and trails) and/or a `splashscreens` folder (two pictures).
+file and a folder for each part it has: `bike` (something to ride, with its `trails` inside),
+`person` (someone to be) and `splashscreens` (two pictures).
 Everything the rider needs (where to sit, how far to lean, where the hands and feet go) is in
 `settings.json`. Full examples: [examples/horse](examples/horse) (something to ride), [examples/robot](examples/robot) (a person) and
 [examples/night-ride-splash](examples/night-ride-splash) (just splash screens). All are installed
 with the loader.
 
 The quick way: download **groovemodtemplate.zip** from [Releases](../../releases). It is a mod with
-most things filled in and a plain how-to text file; change a few lines, add your model, zip it.
+most things filled in and a plain how-to text file: put your model in its folder, fill in a few lines, zip it.
 It is its own download (the installer does not touch it); in this repository it is the
 [template](template) folder.
 
