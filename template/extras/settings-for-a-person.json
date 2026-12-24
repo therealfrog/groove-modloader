@@ -1,0 +1,19 @@
+{
+  "id": "",
+  "name": "",
+  "version": "1.0.0",
+  "author": "",
+  "description": "",
+  "loader_version": ">=1.4.0",
+  "characters": [
+    {
+      "id": "",
+      "name": "",
+      "kind": "person",
+      "model": "",
+      "size": 1.0,
+      "turn_degrees": 0,
+      "bones": {}
+    }
+  ]
+}

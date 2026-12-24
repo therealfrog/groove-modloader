@@ -77,7 +77,7 @@ Speeds are in km/h. Angles are in degrees.
 |---|---|---|
 | `id` | needed | Unique inside the mod. |
 | `name` | the id | Shown in the bike picker. |
-| `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon, robot). |
+| `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon). `"person"`: someone who rides, see [A person](#a-person); the rest of this table is not for those. |
 | `model` | needed | The model file, like `"characters/models/horse.glb"`. |
 | `scenes` | `"all"` | `"all"`, `"not_snow"` (the game's fat bike stays in the snow) or `"snow"`. |
 | `transform.scale` | `1` | A number, or `[x, y, z]`. |
@@ -92,6 +92,37 @@ Speeds are in km/h. Angles are in degrees.
 | `idle_animation` | none | Played while standing still. Without one the last animation slows to a stop. |
 | `stop_below_kmh` | `0.8` | Below this speed counts as standing still. |
 | `trail` | automatic | The trail it leaves, below. |
+
+### A person
+
+Someone to *be*, rather than something to ride: an alien, a robot, a knight, you. They are
+listed beside Man and Woman under **Body** in Groove's Character screen and ride any bike
+(or mount). Any `.glb` or `.gltf` with a skeleton (rigged) works, dressed as it comes:
+
+```json
+{ "id": "robot", "name": "Robot", "kind": "person", "model": "characters/models/robot.glb" }
+```
+
+That is usually all. The game finds the bones by their names, turns the model to face
+forward, sizes it so its legs fit the bikes, and poses it; its own animations are not used.
+Bone names from Mixamo, Unreal, Blender's Rigify, VRM and Character Creator are known.
+
+| Field | Default | What it is |
+|---|---|---|
+| `id`, `name`, `model` | needed | As for the others. |
+| `size` | `1` | Bigger or smaller than the size that fits the bikes (0.3 to 1.5). Far from 1, feet or hands may not reach. |
+| `turn_degrees` | `0` | Turns the model, if it faces the wrong way after all. |
+| `bones` | found by name | Only for bones the Mods panel says it could not find: the game's name, then your model's, like `{ "head": "MyHeadBone" }`. |
+
+The bones it needs (`_l` left, `_r` right): `pelvis`, `head`, `upperarm_l`, `lowerarm_l`,
+`hand_l`, `thigh_l`, `calf_l`, `foot_l`, and the same with `_r`. Fingers (`index_01_l` to
+`pinky_03_r`, `thumb_01_l`…) are optional: with them the hands close around the grips.
+
+- Arms and legs about as long as a real person's work best. Very short legs do not reach the pedals.
+- A T-pose or A-pose is right. Free models without a skeleton can get one at mixamo.com.
+- Only share models you are allowed to share, and say whose they are in `CREDITS.txt`.
+- In multiplayer, riders without your mod see the ordinary rider you made in the Character screen.
+- Full example: [examples/robot](../examples/robot).
 
 ### The rider
 

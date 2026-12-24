@@ -4,7 +4,7 @@ extends RefCounted
 ## so a broken mod never crashes the game. Units: metres, degrees and km/h.
 ## Rider space: +Z is forward, +Y is up, +X is the rider's left.
 
-const KINDS := ["bike", "mount"]
+const KINDS := ["bike", "mount", "person"]
 const SCENES := ["all", "not_snow", "snow"]
 const FILES := ["settings.json", "mod.json"]
 const PLACEMENTS := ["footfall", "distance"]
@@ -54,7 +54,7 @@ static func settings_path(dir: String) -> String:
 ## Parse <dir>/settings.json. Returns a mod Dictionary; check its "errors".
 static func read(dir: String, loader_version: String) -> Dictionary:
 	var mod := {"dir": dir, "id": dir.get_file(), "name": dir.get_file(), "version": "?", "author": "?",
-		"description": "", "bikes": [], "splash": {}, "errors": [], "warnings": [], "hold": false}
+		"description": "", "bikes": [], "people": [], "splash": {}, "errors": [], "warnings": [], "hold": false}
 	mod.hold = load_switch(dir, mod) == "no"
 	var path := settings_path(dir)
 	if path == "":
@@ -108,7 +108,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		seen[b.id] = true
 		b["key"] = "%s/%s" % [mod.id, b.id]
 		b["mod_id"] = mod.id
-		mod.bikes.append(b)
+		(mod.people if b.kind == "person" else mod.bikes).append(b)
 	return mod
 
 
@@ -125,14 +125,14 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	if not _is_id(b.id):
 		mod.errors.append("%s: its \"id\" can only have lower-case letters, digits and . _ - (no spaces or capitals)." % where)
 		return {}
-	where = "bike \"%s\"" % b.id
+	where = "%s \"%s\"" % ["person" if str(src.get("kind", "")) == "person" else "bike", b.id]
 	b.name = str(src.get("name", b.id))
 	if b.name.strip_edges() == "":
 		mod.errors.append("%s: \"name\" is empty. Type the name shown in the character picker." % where)
 		b.name = b.id
 	b.kind = str(src.get("kind", "bike"))
 	if b.kind not in KINDS:
-		mod.errors.append("%s: \"kind\" must be \"bike\" (wheels and pedals) or \"mount\" (an animal or anything that walks)." % where)
+		mod.errors.append("%s: \"kind\" must be \"bike\" (wheels and pedals), \"mount\" (an animal or anything that walks) or \"person\" (someone who rides)." % where)
 		return {}
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
@@ -146,6 +146,17 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 		mod.errors.append("%s: the model must be a .glb or .gltf file." % where)
 		return {}
 	b.model_path = model_path
+	if b.kind == "person":
+		# Someone to be, not something to ride: the game finds the bones and the size itself.
+		b.size = float(src.get("size", 1.0))
+		b.turn_degrees = float(src.get("turn_degrees", 0.0))
+		b.bones = src.get("bones", {})
+		if typeof(b.bones) != TYPE_DICTIONARY:
+			mod.errors.append("%s: \"bones\" must be a { ... } list like { \"head\": \"MyHeadBone\" }." % where)
+			return {}
+		if b.size < 0.3 or b.size > 1.5:
+			mod.warnings.append("%s: \"size\" works from 0.3 to 1.5 (1 fits the bikes)." % where)
+		return b
 	b.scenes = str(src.get("scenes", "all"))
 	if b.scenes not in SCENES:
 		mod.warnings.append("%s: \"scenes\" should be all, not_snow or snow; using all." % where)

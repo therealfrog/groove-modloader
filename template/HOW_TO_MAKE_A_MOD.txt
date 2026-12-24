@@ -5,7 +5,7 @@
 A Groove mod can bring two kinds of things:
 
   CHARACTERS       something to ride instead of the bike: a horse, a dragon,
-                   a different bike.
+                   a different bike. Or someone to BE: a robot, an alien, you.
   SPLASH SCREENS   the pictures the game shows while it opens and while a
                    level loads.
 
@@ -32,6 +32,7 @@ WHAT IS IN THIS FOLDER
     CREDITS.txt              who made what
   extras/                    helpers. These do NOT go in the zip.
     settings-for-a-bike-with-wheels.json     use this if your character has wheels
+    settings-for-a-person.json               use this if you want to add a PERSON
     settings-for-just-splash-screens.json    use this if you ONLY want splash screens
     optional-trail-part.json                 extra trail settings, only if you want them
     make-zip-windows.bat                     double-click: makes my-mod.zip for you
@@ -43,6 +44,17 @@ WHICH KIND OF MOD ARE YOU MAKING?
 
   A CHARACTER             Follow the 7 steps below. Leave the splashscreens
                           folder alone (or delete it).
+
+  A PERSON                1. Copy extras/settings-for-a-person.json over
+                             my-mod/settings.json (so it replaces it).
+                          2. Put your .glb in my-mod/characters/models/ and
+                             write its name in "model", like
+                             "characters/models/robot.glb". It needs a skeleton
+                             (bones). mixamo.com can add one for free.
+                          3. Fill in the empty "" lines, then do steps 4 to 7
+                             below. Leave "size", "turn_degrees" and "bones"
+                             alone unless something looks wrong.
+                          4. Pick them in Groove's Character screen, under Body.
 
   JUST SPLASH SCREENS     1. Copy extras/settings-for-just-splash-screens.json
                              over my-mod/settings.json (so it replaces it).

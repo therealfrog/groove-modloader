@@ -137,8 +137,8 @@ func _refresh() -> void:
 		c.queue_free()
 	if loader.game_characters() != null:
 		# A newer Groove lists the mods' characters in its own Character screen.
-		if not loader.bikes.is_empty():
-			var note := _label(_body, "Pick mod characters in Groove's Character screen, with the bikes.", 15, 500, DIM)
+		if not loader.bikes.is_empty() or loader.mods.any(func(m): return not m.people.is_empty()):
+			var note := _label(_body, "Pick mod characters in Groove's Character screen: people under Body, things to ride under Bike.", 15, 500, DIM)
 			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		_section("Character")
