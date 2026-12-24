@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.0
+## 1.5.0 (2026-12-23)
 - Simpler mod folders: `settings.json` at the top, and a folder for each part: `bike` (with its
   `trails` inside), `person` and `splashscreens`. Older mods still work as they are.
 - Less to write: the model is found by itself, and `"bike": { }` and `"person": { }` in
