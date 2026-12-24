@@ -3,9 +3,12 @@ extends Node
 ## as an autoload, so Godot starts it right after the game's own autoloads.
 ## It finds the mods, one .zip each with a settings.json inside, in <game>/mods, shows the Mods panel on the
 ## home screen and swaps the rider's bike for the chosen mod bike on each ride.
+## In a Groove with a Character screen (CharacterLook), the mods' characters are
+## listed there with the game's bikes instead, and the game asks for them; riders
+## who do not have the mod see the game's bike.
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.3.2"
+const VERSION := "1.4.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -24,7 +27,7 @@ var splashes: Array = []         ## every working, enabled mod's splash screens:
 var splash := AUTO               ## the chosen splash mod's id, "" for plain, or AUTO (never chosen: the first there is)
 const AUTO := "*"
 var disabled := {}               ## mod id -> true for mods switched off in the panel
-var _models := {}                ## model path -> GLTFState, so a ride reloads fast
+var _models := {}                ## model path -> PackedScene, so a ride reloads fast
 var _log_file: FileAccess
 var _Manifest: GDScript
 var _Controller: GDScript
@@ -119,6 +122,15 @@ func _sync_boot_splash() -> void:
 	log_line("Opening picture %s; the game opens with it from the next start." % ("set to " + source if source != "" else "removed"))
 
 
+## The game keeps what mods added, with calls back into these scripts: let go of it
+## before they are gone, or the game crashes as it closes.
+func _exit_tree() -> void:
+	var looks := game_characters()
+	if looks:
+		for m in mods:
+			looks.unregister_mod(str(m.id))
+
+
 func log_line(text: String) -> void:
 	print("[mods] ", text)
 	if _log_file:
@@ -128,6 +140,10 @@ func log_line(text: String) -> void:
 
 ## Find (again) every mod in the mods folder.
 func scan() -> void:
+	var looks := game_characters()
+	if looks:
+		for m in mods:
+			looks.unregister_mod(str(m.id))      # listed again below, if they are still here
 	mods.clear()
 	bikes.clear()
 	splashes.clear()
@@ -144,7 +160,7 @@ func scan() -> void:
 		var mod: Dictionary
 		if entry[1] == "":
 			mod = {"dir": "", "id": "zip:" + d, "name": d.get_basename(), "version": "?", "author": "?", "description": "",
-				"bikes": [], "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
+				"bikes": [], "people": [], "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
 		else:
 			mod = _Manifest.read(entry[1], VERSION)
 		mod.source = d
@@ -162,8 +178,9 @@ func scan() -> void:
 				problems += 1
 			continue
 		var has := PackedStringArray()
-		if not mod.bikes.is_empty():
-			has.append("%d character%s" % [mod.bikes.size(), "" if mod.bikes.size() == 1 else "s"])
+		var count: int = mod.bikes.size() + mod.people.size()
+		if count > 0:
+			has.append("%d character%s" % [count, "" if count == 1 else "s"])
 		if not mod.splash.is_empty():
 			has.append("splash screens")
 		log_line("Found %s %s by %s (%s)%s" % [mod.name, mod.version, mod.author, ", ".join(has),
@@ -172,9 +189,11 @@ func scan() -> void:
 			splashes.append({"key": mod.id, "name": mod.name, "opening": mod.splash.opening, "loading": mod.splash.loading})
 		if mod.enabled and not mod.get("hold", false):
 			bikes.append_array(mod.bikes)
+			problems += _register_people(mod)
 	if selected != "" and get_bike(selected).is_empty():
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)
 		selected = ""
+	_register_with_game()
 	mods_changed.emit()
 	if _loading:
 		_loading.reset()
@@ -303,19 +322,79 @@ func load_picture(path: String, pixels := 256) -> Texture2D:
 ## A fresh copy of a mod's model, or null (and a log line) if it cannot load.
 func instance_model(bike: Dictionary) -> Node3D:
 	var path: String = bike.model_path
-	var state: GLTFState = _models.get(path)
-	var doc := GLTFDocument.new()
-	if state == null:
-		state = GLTFState.new()
+	if not _models.has(path):
+		# Built once, then copied: building twice from one GLTFState renames every bone ("Spine_2").
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
 		var err := doc.append_from_file(path, state)
 		if err != OK:
 			log_line("Could not read %s (error %d)." % [path, err])
 			return null
-		_models[path] = state
-	var root := doc.generate_scene(state) as Node3D
-	if root == null:
-		log_line("Could not build %s." % path)
-	return root
+		var built := doc.generate_scene(state)
+		var packed := PackedScene.new()
+		if built == null or packed.pack(built) != OK:
+			log_line("Could not build %s." % path)
+			if built:
+				built.free()
+			return null
+		built.free()
+		_models[path] = packed
+	return (_models[path] as PackedScene).instantiate() as Node3D
+
+
+## The game's CharacterLook class (newer Groove), or null for an older game.
+func game_characters() -> GDScript:
+	for c in ProjectSettings.get_global_class_list():
+		if c["class"] == "CharacterLook":
+			return load(c["path"]) as GDScript
+	return null
+
+
+## A newer Groove picks characters in its own Character screen: list every
+## working mod's characters there. The game then calls back when a rider uses one.
+func _register_with_game() -> void:
+	var looks := game_characters()
+	if looks == null:
+		return
+	for b in bikes:
+		var bike: Dictionary = b
+		looks.register_mod_bike(str(bike.mod_id), str(bike.key).trim_prefix(str(bike.mod_id) + "/"), str(bike.name),
+			func(rider: Node3D) -> Node3D: return _attach_now(rider, bike))
+	log_line("Listed %d character%s in the game's Character screen." % [bikes.size(), "" if bikes.size() == 1 else "s"])
+
+
+## List a mod's people (a rigged .glb each) beside Man and Woman in the game's Character
+## screen. The game checks each model; what it cannot use is told in the Mods panel.
+## Returns 1 when something was wrong, else 0.
+func _register_people(mod: Dictionary) -> int:
+	if mod.people.is_empty():
+		return 0
+	var looks := game_characters()
+	if looks == null or not looks.get_script_method_list().any(func(f: Dictionary) -> bool: return f.name == "register_mod_person"):
+		mod.warnings.append("Its people need a newer Groove, one that can show mods' people in the Character screen.")
+		log_line("  %s: this Groove cannot show mods' people yet." % mod.name)
+		return 0
+	var bad := 0
+	for p in mod.people:
+		var wrong: String = looks.register_mod_person(str(mod.id), str(p.id), str(p.name), str(p.model_path),
+			{"bones": p.bones, "size": p.size, "turn_degrees": p.turn_degrees})
+		if wrong != "":
+			mod.errors.append("person \"%s\": %s." % [p.id, wrong])
+			log_line("  ERROR in %s: person \"%s\": %s." % [mod.source, p.id, wrong])
+			bad = 1
+		else:
+			log_line("  %s is in the game's Character screen, under Body." % p.name)
+	return bad
+
+
+## The game asks for a mod character on a rider (CharacterLook): put it on, or
+## null when it is not used in this scene (the game's bike stays).
+func _attach_now(rider: Node3D, bike: Dictionary) -> Node3D:
+	var snow := bool(rider.get("fat_bike"))
+	if (bike.scenes == "not_snow" and snow) or (bike.scenes == "snow" and not snow):
+		log_line("%s is not used in this scene; riding the game's own bike." % bike.name)
+		return null
+	return _attach(rider, bike)
 
 
 ## Any node the game adds: when it is the rider, put the chosen bike under it.
@@ -327,8 +406,8 @@ func _on_node_added(node: Node) -> void:
 		# (Nor when the game has its own loading screen and no mod brings another.)
 		if Engine.get_process_frames() > 10 and _loading and not (game_has_own_splash() and current_splash().is_empty()):
 			_loading.show_now()
-	if selected == "" or not node is Node3D:
-		return
+	if selected == "" or not node is Node3D or game_characters() != null:
+		return      # (a newer Groove asks for the character itself: _register_with_game)
 	var s := node.get_script() as Script
 	if s == null or s.get_global_name() != "Rider":
 		return
@@ -342,17 +421,18 @@ func _on_node_added(node: Node) -> void:
 	node.ready.connect(_attach.bind(node, bike), CONNECT_ONE_SHOT)
 
 
-func _attach(rider: Node3D, bike: Dictionary) -> void:
+func _attach(rider: Node3D, bike: Dictionary) -> Node3D:
 	var model := instance_model(bike)
 	if model == null:
-		return
+		return null
 	var c: Node3D = _Controller.new()
 	c.name = "ModBike"
 	rider.add_child(c)
 	if not c.setup(self, rider, bike, model):
 		c.queue_free()
-		return
+		return null
 	log_line("Riding %s." % bike.name)
+	return c
 
 
 func _load_settings() -> void:

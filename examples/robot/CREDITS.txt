@@ -1,0 +1,4 @@
+Robot mod for Groove, by TheRealFrog.
+
+characters/models/robot.glb: made for this mod from plain shapes in Blender,
+with help from Claude. Use it for anything you like (CC0).

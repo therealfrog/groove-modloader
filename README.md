@@ -1,7 +1,7 @@
 # Groove Mod Loader
 
 Adds mods to [Groove](https://github.com/bobbymarko/groove), the indoor-cycling game.
-Mods add **characters**: real bikes with wheels and pedals, or **mounts** like a horse
+Mods add **people** (any rigged `.glb`, like a robot) and **characters** to ride: real bikes with wheels and pedals, or **mounts** like a horse
 that walks when you ride slowly and gallops when you ride fast. They can leave their own
 **trail**: a picture stamped on the ground where each hoof lands, with dust from the hooves.
 Mods can also add **splash screens**: the picture the game opens with and the picture shown
