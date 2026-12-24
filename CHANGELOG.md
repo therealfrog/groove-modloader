@@ -1,12 +1,14 @@
 # Changelog
 
-## 1.4.0 (2026-12-21)
+## 1.4.0 (2026-12-23)
 - In a Groove with a Character screen, the mods' characters are listed there with the game's
   bikes, and the Mods panel no longer has its own Character list. Riders in multiplayer who
   do not have the mod see the game's bike instead. Older Groove works as before.
 - Mods can add **people**: `"kind": "person"` in settings.json with any rigged `.glb`. The game
   finds the bones, the size and the direction itself, and lists them under Body in the Character
   screen, for any bike. New example mod: Robot. (Needs a Groove that can show them.)
+- The installers replace older versions by themselves: the loader, and the example mods you have,
+  whatever their file is called. A newer version of a mod is left alone.
 - Reload forgets the characters of mods that were taken out.
 - Fixed: from the second ride on, a rider no longer followed the horse's back (`follow_bone`).
 - Fixed: the game no longer crashes as it closes when a mod's character is installed.

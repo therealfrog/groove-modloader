@@ -203,6 +203,16 @@ user_dirs() {
   fi
 }
 
+# The first "name": "text" in the JSON on stdin.
+json_text() { tr '\n' ' ' | sed -n 's/^/ /;s/"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)"/\
+\1\
+/;p' | sed -n 2p; }
+
+is_newer() {   # is version $1 newer than $2?
+  awk -v a="$1" -v b="$2" 'BEGIN { n = split(a, x, "."); m = split(b, y, "."); if (m > n) n = m
+    for (i = 1; i <= n; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 > y[i] + 0); exit 1 }'
+}
+
 # override.cfg without our block.
 strip_block() {
   awk -v s="$MARK_START" -v e="$MARK_END" '$0==s{skip=1;next} $0==e{skip=0;next} !skip' "$1"

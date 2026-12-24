@@ -44,7 +44,7 @@ Mac and Linux:
      otherwise in the terminal. It needs `zip`.
 3. Start Groove and press **MODS** in the bottom-left corner of the home screen.
 
-Two example mods come with it, the Horse and the Night Ride splash screens; the installer asks whether to add them.
+Three example mods come with it: the Horse, the Night Ride splash screens and the Robot (which needs a Groove with a Character screen). The installer asks whether to add them. Run a newer installer at any time: it replaces older versions of the loader and of these mods by itself.
 
 ### On a Mac
 
@@ -87,8 +87,8 @@ reinstall brings them back).
 See [docs/MAKING_MODS.md](docs/MAKING_MODS.md): a mod is a .zip with a `settings.json`
 file, a `characters` folder (models and trails) and/or a `splashscreens` folder (two pictures).
 Everything the rider needs (where to sit, how far to lean, where the hands and feet go) is in
-`settings.json`. Two full examples: [examples/horse](examples/horse) (a character) and
-[examples/night-ride-splash](examples/night-ride-splash) (just splash screens). Both are installed
+`settings.json`. Full examples: [examples/horse](examples/horse) (something to ride), [examples/robot](examples/robot) (a person) and
+[examples/night-ride-splash](examples/night-ride-splash) (just splash screens). All are installed
 with the loader.
 
 The quick way: download **groovemodtemplate.zip** from [Releases](../../releases). It is a mod with

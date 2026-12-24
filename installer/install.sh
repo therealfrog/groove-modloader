@@ -36,15 +36,19 @@ $GAME
 $NOW
 
 $VERB the mod loader? It changes no game file, and $UNINSTALL_NAME removes it all." "$VERB" "Cancel" y || { info "Cancelled. Nothing was changed."; exit 0; }
-  ui_confirm "Add the two example mods?
+  ui_confirm "Add the example mods?
 
 Horse: ride a horse instead of the bike.
-Night Ride: splash screens for when the game opens and loads." "Add them" "No thanks" y || EXAMPLES=0
+Night Ride: splash screens for when the game opens and loads.
+Robot: be a robot (needs a Groove with a Character screen)." "Add them" "No thanks" y || EXAMPLES=0
 fi
 
 # 1. The loader's scripts.
 mkdir -p "$HOME_DIR/modloader" || fail "Could not write to $HOME_DIR (is Groove in a folder you can change?)"
 cp "$ROOT/modloader/"*.gd "$HOME_DIR/modloader/"
+for f in "$HOME_DIR/modloader/"*.gd; do          # scripts only an older version had
+  [ -f "$ROOT/modloader/$(basename "$f")" ] || rm -f "$f"
+done
 : > "$HOME_DIR/modloader/.gdignore"
 printf 'Groove Mod Loader %s, installed %s.\nRun %s to remove it.\n' "$VERSION" "$(date '+%Y-%m-%d %H:%M')" "$UNINSTALL_NAME" > "$HOME_DIR/modloader/INSTALLED.txt"
 ok "Loader copied to $HOME_DIR/modloader"
@@ -75,17 +79,35 @@ mv "$CFG.tmp" "$CFG"
 ok "Hooked into the game (override.cfg)"
 resign "$GAME"
 
-# 4. The example mods, each as one .zip (an update brings their new versions).
-if [ $EXAMPLES = 1 ]; then
-  for ex in "$ROOT/examples"/*/; do
-    [ -f "$ex/settings.json" ] || continue
-    name=$(basename "$ex")
-    target="$HOME_DIR/mods/$name.zip"
-    rm -f "$target"
-    (cd "$ex" && zip -qr -X "$target" . -x '.DS_Store') || fail "Could not make $target (is 'zip' installed?)"
-    ok "Mod added: mods/$name.zip"
+# 4. The example mods, each as one .zip. Older copies of them are replaced, whatever
+#    their file is called; a newer one is left alone.
+for ex in "$ROOT/examples"/*/; do
+  [ -f "$ex/settings.json" ] || continue
+  name=$(basename "$ex")
+  target="$HOME_DIR/mods/$name.zip"
+  id=$(json_text id < "$ex/settings.json")
+  version=$(json_text version < "$ex/settings.json")
+  old=(); newer=0
+  for f in "$HOME_DIR/mods/"*.zip; do
+    [ -f "$f" ] || continue
+    has=$(unzip -p "$f" settings.json 2>/dev/null) || has=""
+    [ -n "$has" ] || has=$(unzip -p "$f" '*/settings.json' 2>/dev/null) || has=""
+    hid=$(printf '%s' "$has" | json_text id)
+    if [ -n "$hid" ] && [ "$hid" = "$id" ]; then
+      if is_newer "$(printf '%s' "$has" | json_text version)" "$version"; then newer=1; else old+=("$f"); fi
+    elif [ -n "$hid" ] && [ "$f" = "$target" ]; then
+      target="$HOME_DIR/mods/$id.zip"             # someone else's mod has that file name
+    fi
   done
-fi
+  if [ $newer = 1 ]; then info "[--] $name: a newer one is already in mods"; continue; fi
+  [ $EXAMPLES = 1 ] || [ ${#old[@]} -gt 0 ] || continue
+  rm -f "$target.new.zip"
+  (cd "$ex" && zip -qr -X "$target.new.zip" . -x '.DS_Store') || fail "Could not make $target (is 'zip' installed?)"
+  did=added
+  if [ ${#old[@]} -gt 0 ]; then rm -f "${old[@]}"; did=updated; fi
+  mv -f "$target.new.zip" "$target"
+  ok "Mod $did: mods/$(basename "$target")"
+done
 echo
 printf '  \033[36mDone! Start Groove and press the MODS button on the home screen.\033[0m\n'
 info "More mods: drop each mod's .zip into $HOME_DIR/mods"

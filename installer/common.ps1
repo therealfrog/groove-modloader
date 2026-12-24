@@ -61,3 +61,34 @@ function Remove-OurBlock([string]$text) {
     $pattern = '(\r?\n)?' + [regex]::Escape($MarkStart) + '[\s\S]*?' + [regex]::Escape($MarkEnd) + '\r?\n?'
     return [regex]::Replace($text, $pattern, '')
 }
+
+# A mod's id and version, from the text of its settings.json (or $null).
+function Get-ModInfo([string]$text) {
+    if ($text -notmatch '"id"\s*:\s*"([^"]*)"') { return $null }
+    $id = $Matches[1]
+    $version = if ($text -match '"version"\s*:\s*"([^"]*)"') { $Matches[1] } else { '' }
+    return @{ Id = $id; Version = $version }
+}
+
+function Get-ZipModInfo([string]$path) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = $null
+    try {
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($path)
+        $entry = $zip.Entries | Where-Object { $_.Name -eq 'settings.json' } | Select-Object -First 1
+        if (-not $entry) { return $null }
+        $reader = New-Object System.IO.StreamReader($entry.Open())
+        try { return Get-ModInfo $reader.ReadToEnd() } finally { $reader.Dispose() }
+    } catch { return $null } finally { if ($zip) { $zip.Dispose() } }
+}
+
+function Test-Newer([string]$a, [string]$b) {   # is version a newer than b?
+    $x = $a.Split('.'); $y = $b.Split('.')
+    for ($i = 0; $i -lt [Math]::Max($x.Count, $y.Count); $i++) {
+        $m = 0; $n = 0
+        if ($i -lt $x.Count) { [void][int]::TryParse($x[$i], [ref]$m) }
+        if ($i -lt $y.Count) { [void][int]::TryParse($y[$i], [ref]$n) }
+        if ($m -ne $n) { return $m -gt $n }
+    }
+    return $false
+}

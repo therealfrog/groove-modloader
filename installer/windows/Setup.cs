@@ -270,6 +270,68 @@ static class Engine
     public static readonly string[] InstallSteps = { "Copy the mod loader into the game", "Make the mods folder", "Hook it up to the game", "Add the example mods", "Add it to Windows' app list" };
     public static readonly string[] RemoveSteps = { "Unhook it from the game", "Remove the mod loader", "Clear its settings", "Mods folder", "Take it off Windows' app list" };
 
+    /// { id, version } of a mod's .zip, or null when it is not a mod we can read.
+    static string[] ModInfo(Stream s)
+    {
+        try
+        {
+            using (var z = new ZipArchive(s, ZipArchiveMode.Read))
+                foreach (var e in z.Entries)
+                {
+                    if (e.Name != "settings.json") continue;
+                    using (var r = new StreamReader(e.Open()))
+                    {
+                        string t = r.ReadToEnd();
+                        var id = Regex.Match(t, "\"id\"\\s*:\\s*\"([^\"]*)\"");
+                        var v = Regex.Match(t, "\"version\"\\s*:\\s*\"([^\"]*)\"");
+                        return id.Success ? new[] { id.Groups[1].Value, v.Groups[1].Value } : null;
+                    }
+                }
+        }
+        catch (Exception) { }
+        return null;
+    }
+
+    static bool Newer(string a, string b)
+    {
+        string[] x = a.Split('.'), y = b.Split('.');
+        for (int i = 0; i < Math.Max(x.Length, y.Length); i++)
+        {
+            int m = 0, n = 0;
+            if (i < x.Length) int.TryParse(x[i], out m);
+            if (i < y.Length) int.TryParse(y[i], out n);
+            if (m != n) return m > n;
+        }
+        return false;
+    }
+
+    /// Puts one of our mods in the mods folder. Older copies of it are replaced, whatever their
+    /// file is called; a newer one is left alone. Not there yet: added only if `add`.
+    static void PutMod(ZipArchiveEntry mod, string mods, bool add)
+    {
+        var data = new MemoryStream();
+        using (var s = mod.Open()) s.CopyTo(data);
+        var ours = ModInfo(new MemoryStream(data.ToArray()));
+        string target = Path.Combine(mods, mod.Name);
+        var old = new List<string>();
+        foreach (string f in Directory.GetFiles(mods, "*.zip"))
+        {
+            string[] info;
+            using (var s = File.OpenRead(f)) info = ModInfo(s);
+            if (info != null && info[0] == ours[0])
+            {
+                if (Newer(info[1], ours[1])) return;
+                old.Add(f);
+            }
+            else if (info != null && string.Equals(f, target, StringComparison.OrdinalIgnoreCase))
+                target = Path.Combine(mods, ours[0] + ".zip");      // someone else's mod has that file name
+        }
+        if (old.Count == 0 && !add) return;
+        File.WriteAllBytes(target, data.ToArray());
+        foreach (string f in old)
+            if (!string.Equals(f, target, StringComparison.OrdinalIgnoreCase)) File.Delete(f);
+    }
+
     public static void Install(string game, bool examples, Action<int> step)
     {
         string nl = "\r\n";
@@ -283,6 +345,8 @@ static class Engine
             foreach (var e in zip.Entries)
                 if (e.FullName.StartsWith("modloader/") && e.Name != "")
                     e.ExtractToFile(Path.Combine(dest, e.Name), true);
+            foreach (string f in Directory.GetFiles(dest, "*.gd"))            // scripts only an older version had
+                if (zip.GetEntry("modloader/" + Path.GetFileName(f)) == null) File.Delete(f);
             File.WriteAllText(Path.Combine(dest, ".gdignore"), "", Utf8);   // a game run from source must not import these
             File.WriteAllText(Path.Combine(dest, "INSTALLED.txt"), "Groove Mod Loader " + Version + ", installed " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "." + nl
                 + "To remove it: Windows Settings > Apps > Groove Mod Loader, or run the setup program again." + nl, Utf8);
@@ -315,10 +379,9 @@ static class Engine
 
             // 4. The example mods (each one a .zip).
             step(3);
-            if (examples)
-                foreach (var e in zip.Entries)
-                    if (e.FullName.StartsWith("mods/") && e.Name != "")
-                        e.ExtractToFile(Path.Combine(mods, e.Name), true);
+            foreach (var e in zip.Entries)
+                if (e.FullName.StartsWith("mods/") && e.Name != "")
+                    PutMod(e, mods, examples);
         }
 
         // 5. Windows' app list, with a copy of this program to remove it later.
@@ -726,7 +789,7 @@ class SetupForm : Form
         }
         else
         {
-            ex = Put(new Check("Add the example mods: Horse and Night Ride", examples), X0, y, W0, 30);
+            ex = Put(new Check("Add the example mods: Horse, Night Ride and Robot", examples), X0, y, W0, 30);
             ex.Click += delegate { examples = ex.Checked; };
             remove = Put(new Btn("Remove the mod loader from this game", 2), X0, y + 36, 300, 26);
             remove.Click += delegate { removing = true; PageWork(shown[picked]); };
@@ -783,7 +846,7 @@ class SetupForm : Form
         {
             string text = names[i];
             if (rem && i == 3) text = dropMods ? "Delete the mods folder" : "Keep the mods folder";
-            if (!rem && i == 3 && !withExamples) text = "Example mods (skipped)";
+            if (!rem && i == 3 && !withExamples) text = "Update the example mods you have";
             rows[i] = Put(new StepRow(text), X0, 136 + i * 40, W0, 32);
         }
         var t = new Thread(delegate ()
@@ -834,7 +897,7 @@ class SetupForm : Form
         else
         {
             Put(new StepRow("Start Groove and press MODS on the home screen") { State = 2 }, X0, 136, W0, 32);
-            Put(new StepRow(withExamples ? "Try the Horse and the Night Ride splash screens" : "No example mods were added") { State = withExamples ? 2 : 4 }, X0, 176, W0, 32);
+            Put(new StepRow(withExamples ? "Try the Horse, the Robot and the Night Ride splash screens" : "No new example mods were added") { State = withExamples ? 2 : 4 }, X0, 176, W0, 32);
             Put(new StepRow("More mods: drop each mod's .zip in the mods folder") { State = 2 }, X0, 216, W0, 32);
             var open = Put(new Btn("Open the mods folder", 2), X0 + 34, 250, 200, 26);
             open.Click += delegate { try { Process.Start(Path.Combine(g.Dir, "mods")); } catch (Exception) { } };

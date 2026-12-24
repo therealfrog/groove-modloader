@@ -17,6 +17,9 @@ try {
     $dest = Join-Path $game 'modloader'
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
     Copy-Item -Path (Join-Path $root 'modloader\*') -Destination $dest -Force
+    foreach ($f in Get-ChildItem -LiteralPath $dest -Filter '*.gd' -File) {   # scripts only an older version had
+        if (-not (Test-Path -LiteralPath (Join-Path $root "modloader\$($f.Name)"))) { Remove-Item -LiteralPath $f.FullName }
+    }
     Write-Utf8 (Join-Path $dest '.gdignore') ''   # a game run from source must not import these
     Write-Utf8 (Join-Path $dest 'INSTALLED.txt') "Groove Mod Loader $version, installed $(Get-Date -Format 'yyyy-MM-dd HH:mm').`r`nRun Uninstall.bat to remove it.`r`n"
     Write-Host '  [ok] Loader copied to modloader\' -ForegroundColor Green
@@ -42,17 +45,28 @@ try {
     Write-Utf8 $cfg $text
     Write-Host '  [ok] Hooked into the game (override.cfg)' -ForegroundColor Green
 
-    # 4. The example mods that come with the download.
+    # 4. The example mods that come with the download. Older copies of them are replaced,
+    #    whatever their file is called; a newer one is left alone.
     $examples = Join-Path $root 'examples'
     if (Test-Path -LiteralPath $examples) {
         foreach ($ex in Get-ChildItem -LiteralPath $examples -Directory) {
             if (-not (Test-Path -LiteralPath (Join-Path $ex.FullName 'settings.json'))) { continue }
             # Each mod is installed as one .zip file (settings.json inside it).
             $target = Join-Path $mods "$($ex.Name).zip"
-            if ((Test-Path -LiteralPath $target)) { Write-Host "  [--] $($ex.Name) is already in mods\"; continue }
-            if ($Yes -or (Ask-YesNo "  Install the example mod '$($ex.Name)'?" $true)) {
-                Compress-Archive -Path (Join-Path $ex.FullName '*') -DestinationPath $target
-                Write-Host "  [ok] Mod added: mods\$($ex.Name).zip" -ForegroundColor Green
+            $ours = Get-ModInfo ([System.IO.File]::ReadAllText((Join-Path $ex.FullName 'settings.json')))
+            $old = @(); $newer = $false
+            foreach ($f in Get-ChildItem -LiteralPath $mods -Filter '*.zip' -File) {
+                $info = Get-ZipModInfo $f.FullName
+                if ($info -and $info.Id -eq $ours.Id) {
+                    if (Test-Newer $info.Version $ours.Version) { $newer = $true } else { $old += $f.FullName }
+                } elseif ($info -and $f.FullName -eq $target) { $target = Join-Path $mods "$($ours.Id).zip" }   # someone else's mod has that file name
+            }
+            if ($newer) { Write-Host "  [--] $($ex.Name): a newer one is already in mods\"; continue }
+            if ($old.Count -or $Yes -or (Ask-YesNo "  Install the example mod '$($ex.Name)'?" $true)) {
+                Compress-Archive -Path (Join-Path $ex.FullName '*') -DestinationPath $target -Force
+                foreach ($f in $old) { if ($f -ne $target) { Remove-Item -LiteralPath $f } }
+                $did = if ($old.Count) { 'updated' } else { 'added' }
+                Write-Host "  [ok] Mod ${did}: mods\$(Split-Path -Leaf $target)" -ForegroundColor Green
             }
         }
     }
