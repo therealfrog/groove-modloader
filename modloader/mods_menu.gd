@@ -154,27 +154,10 @@ func _refresh() -> void:
 			var mod := _mod_of(b.mod_id)
 			var key: String = b.key
 			_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], loader.selected == key, func() -> void: loader.select(key))
-	# What rides the bike: the trainer, a keyboard, a steering wheel, a gamepad or a mod's own controls.
-	_section("Ride with")
-	for c: Dictionary in loader.controls.choices():
-		var pick: String = c.key
-		_choice(c.name, c.about, loader.controls.picked == pick, func() -> void:
-			if pick == "wheel" and loader.controls.wheel.is_empty():
-				loader.controls.start_setup()
-			else:
-				loader.pick_controls(pick))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	_body.add_child(row)
-	_make_button(row, "Set up wheel", func() -> void: loader.controls.start_setup())
-	var plugged := PackedStringArray()
-	for id in Input.get_connected_joypads():
-		plugged.append(Input.get_joy_name(id))
-	var see := _label(row, "Plugged in: " + ", ".join(plugged) if not plugged.is_empty() else "No wheel or gamepad plugged in", 13, 500, DIM)
-	see.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	see.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	see.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(_body, "With a trainer connected you still pedal, and these only steer and brake. Without one, the gas is not real exercise, so please don't share those rides as workouts.", 13, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# What rides the bike: the trainer or a mod's controls, like a steering wheel.
+	var ways: Array = loader.controls.choices()
+	if not ways.is_empty():
+		_ride_with(ways)
 	# Splash screens: the picture while the game opens and while a level loads.
 	if not loader.splashes.is_empty():
 		_section("Splash screens")
@@ -193,6 +176,33 @@ func _refresh() -> void:
 	rows.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
 	for m in rows:
 		_mod_row(m)
+
+
+func _ride_with(ways: Array) -> void:
+	_section("Ride with")
+	var wheel := ""
+	for c: Dictionary in ways:
+		if c.setup:
+			wheel = c.key
+		var pick: String = c.key
+		_choice(c.name, c.about, loader.controls.picked == pick, func() -> void:
+			if c.setup and loader.controls.wheel.is_empty():
+				loader.controls.start_setup(pick)
+			else:
+				loader.pick_controls(pick))
+	if wheel != "":
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_body.add_child(row)
+		_make_button(row, "Set up wheel", func() -> void: loader.controls.start_setup(wheel))
+		var plugged := PackedStringArray()
+		for id in Input.get_connected_joypads():
+			plugged.append(Input.get_joy_name(id))
+		var see := _label(row, "Plugged in: " + ", ".join(plugged) if not plugged.is_empty() else "No wheel plugged in", 13, 500, DIM)
+		see.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		see.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		see.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(_body, "With a trainer connected you still pedal, and these only steer and brake. Without one, the gas is not real exercise, so please don't share those rides as workouts.", 13, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## Setting up a wheel: one thing to do at a time; the panel moves on by itself when it is done.

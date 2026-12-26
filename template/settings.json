@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "",
   "description": "",
-  "loader_version": ">=1.6.0",
+  "loader_version": ">=1.6.1",
 
   "bike": {
     "kind": "mount",
@@ -37,6 +37,7 @@
   "controls": {
     "name": "",
     "about": "",
+    "setup": false,
     "device": "",
     "steer_left": "",
     "steer_right": "",

@@ -1,6 +1,7 @@
 extends Node
-## Rides the bike with something else than a trainer: a keyboard, a steering wheel
-## with pedals, a gamepad, or whatever a mod's "controls" part describes.
+## Rides the bike with something else than a trainer: whatever a mod's "controls"
+## part describes, like the Steering Wheel mod that comes with the loader. Without
+## such a mod there is nothing to pick, and this does nothing.
 ##
 ## Six things can be done: steer_left, steer_right, gas and brake (0 to 1 each),
 ## pause and skip (pressed). Each has a list of inputs, and an input is a
@@ -18,14 +19,16 @@ const PRESSED := ["pause", "skip"]
 const REACH := 1.2               ## metres either side of the trail's middle that can be ridden
 const REACH_NARROW := 0.45       ## on a real mountain path
 const BRAKING := 6.0             ## m/s² with the brake all the way in
+const COASTING := 1.2            ## and with the gas let go, on top of the game's own slowing: it rolls on, not for ages
+const STOPPING := 2.0            ## and paused, on a Groove that would ride on
 const MAX_WATTS := 400
 const KEY_RISE := 1.2            ## how fast a key works its way in, per second (a pedal is as fast as the foot)
 const KEY_STEER_RISE := 4.0
 const FALL := 4.0
 
 var loader: Node
-var picked := ""                 ## "" (off), "keyboard", "wheel", "gamepad" or "mod_id/controls"
-var wheel := {}                  ## the wheel's inputs as the setup found them: action -> [input]
+var picked := ""                 ## "" (off) or "mod_id/controls"
+var wheel := {}                  ## what the setup found, for mods with "setup": action -> [input]
 var steer := 0.0                 ## -1 left .. 1 right
 var gas := 0.0
 var brake := 0.0
@@ -45,17 +48,6 @@ var _buttons := {}               ## "device name|button" -> true while held
 var _value := {}                 ## action -> 0..1, eased
 var _drift := 0.0                ## metres a second to the right
 
-const KEYBOARD := {
-	"steer_left": [{"key": KEY_A}, {"key": KEY_LEFT}], "steer_right": [{"key": KEY_D}, {"key": KEY_RIGHT}],
-	"gas": [{"key": KEY_W}, {"key": KEY_UP}], "brake": [{"key": KEY_S}, {"key": KEY_DOWN}],
-	"pause": [{"key": KEY_SPACE}], "skip": [{"key": KEY_N}]}
-const GAMEPAD := {
-	"steer_left": [{"axis": JOY_AXIS_LEFT_X, "from": -0.12, "to": -1.0, "device": ""}],
-	"steer_right": [{"axis": JOY_AXIS_LEFT_X, "from": 0.12, "to": 1.0, "device": ""}],
-	"gas": [{"axis": JOY_AXIS_TRIGGER_RIGHT, "from": 0.05, "to": 1.0, "device": ""}],
-	"brake": [{"axis": JOY_AXIS_TRIGGER_LEFT, "from": 0.05, "to": 1.0, "device": ""}],
-	"pause": [{"button": JOY_BUTTON_START, "device": ""}], "skip": [{"button": JOY_BUTTON_Y, "device": ""}]}
-
 
 func _ready() -> void:
 	process_priority = 1000          # after the ride scene has put the rider and the camera in their places
@@ -71,13 +63,11 @@ func _ready() -> void:
 
 ## Everything there is to pick: {key, name, about}.
 func choices() -> Array:
-	var out := [
-		{"key": "", "name": "Your trainer", "about": "Pedal, as always"},
-		{"key": "keyboard", "name": "Keyboard", "about": "W gas, S brake, A and D steer (or the arrow keys). Space pauses, N skips."},
-		{"key": "wheel", "name": "Steering wheel", "about": wheel_text()},
-		{"key": "gamepad", "name": "Gamepad", "about": "Left stick steers, right trigger is gas, left trigger is brake"}]
+	if loader.mod_controls.is_empty():
+		return []
+	var out := [{"key": "", "name": "Your trainer", "about": "Pedal, as always", "setup": false}]
 	for c: Dictionary in loader.mod_controls:
-		out.append({"key": c.key, "name": c.name, "about": c.about})
+		out.append({"key": c.key, "name": c.name, "about": wheel_text() if c.setup else c.about, "setup": c.setup})
 	return out
 
 
@@ -102,14 +92,9 @@ static func describe(input: Dictionary) -> String:
 
 ## The inputs in use, action -> [input]; {} when controls are off.
 func inputs() -> Dictionary:
-	match picked:
-		"": return {}
-		"keyboard": return KEYBOARD
-		"gamepad": return GAMEPAD
-		"wheel": return wheel
 	for c: Dictionary in loader.mod_controls:
 		if c.key == picked:
-			return c.inputs
+			return wheel if c.setup else c.inputs
 	return {}
 
 
@@ -224,9 +209,6 @@ func _process(delta: float) -> void:
 		_trainer.rpm = roundi(60.0 + 35.0 * push) if push > 0.02 else 0
 		if push > 0.1:
 			screen._runner.start()      # only when it is waiting to begin
-	# The game keeps the last watts while the clock is paused, and the bike would roll on.
-	if is_instance_valid(_trainer) and screen._runner.state == screen._runner.State.PAUSED:
-		screen._scene.riding = false     # (its next tick, on resuming, sets it again)
 	_move(delta)
 	_tell_others()
 
@@ -303,6 +285,15 @@ func _move(delta: float) -> void:
 	var speed: float = scene.physics.speed if scene.riding else 0.0
 	if brake > 0.0 and scene.riding:
 		speed = maxf(speed - BRAKING * brake * delta, 0.0)
+		scene.physics.speed = speed
+	elif is_instance_valid(_trainer) and scene.riding:
+		if screen._runner.state == screen._runner.State.PAUSED:
+			if not "paused" in scene:        # Groove up to 0.0.20 keeps the last watts while paused, and rides on
+				scene.power = 0.0            # (its next tick, on resuming, sets them again)
+				scene.cadence = 0.0
+				speed = maxf(speed - STOPPING * delta, 0.0)
+		elif gas < 0.02 and (scene.physics.grade_effect == 0.0 or scene.current_grade() > -1.0):
+			speed = maxf(speed - COASTING * delta, 0.0)      # (a real hill still rolls you down)
 		scene.physics.speed = speed
 	# Turned bars move the bike across the trail, faster the faster it goes.
 	_drift = lerpf(_drift, steer * minf(speed * 0.45, 2.4), 1.0 - exp(-8.0 * delta))
@@ -445,6 +436,7 @@ const ASK := {
 const HOLD := 0.8                ## seconds it has to stay still
 
 var _setup_step := -1
+var _setup_for := ""             ## the controls to ride with once it is done
 var _found := {}
 var _seen := {}                  ## axis id -> {device, axis, first, low, high, now}
 var _still := 0.0
@@ -463,7 +455,8 @@ func setup_can_skip() -> bool:
 	return _setup_step > 0
 
 
-func start_setup() -> void:
+func start_setup(key: String) -> void:
+	_setup_for = key
 	_found = {}
 	_next_step(0)
 
@@ -485,7 +478,7 @@ func _next_step(n: int) -> void:
 		_setup_step = -1
 		wheel = _found
 		loader.log_line("Steering wheel: " + wheel_text())
-		loader.pick_controls("wheel")
+		loader.pick_controls(_setup_for)
 	setup_changed.emit()
 
 

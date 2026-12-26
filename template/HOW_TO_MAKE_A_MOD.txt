@@ -21,7 +21,7 @@ The boring settings are already filled in. The parts only YOU can know (the
 mod's name, your name) are left EMPTY, like this:   "name": ""
 You type between the quotes:   "name": "Dragon"
 
-You need the Groove Mod Loader in your game first (1.6.0 or newer).
+You need the Groove Mod Loader in your game first (1.6.1 or newer).
 
 
 WHAT IS IN THIS FOLDER
@@ -176,9 +176,8 @@ Want to call the thing you ride something else than the mod? Add a line like
 CONTROLS (OPTIONAL)
 -------------------
 
-You do NOT need a mod to use a keyboard, a steering wheel or a gamepad. The mod
-loader already does those: Mods button -> "Ride with". Make a mod when you want
-your own keys, or want to share a setup for a special device.
+The mod loader comes with one: the Steering Wheel mod. Make your own to drive
+with keys, a gamepad, or some special device.
 
 Six things can be controlled:
 
@@ -198,7 +197,8 @@ Steering with a wheel uses the same axis twice:
   "steer_left":  "axis 0 from 0 to -1",
   "steer_right": "axis 0 from 0 to 1",
 
-How do I find my numbers? Mods button -> "Set up wheel". When it is done, the
+How do I find my numbers? Mods button -> "Set up wheel" (it needs the Steering
+Wheel mod, and works for a gamepad too). When it is done, the
 Steering wheel card shows every number, ready to copy.
 
   "name"        what it is called in the Mods panel
@@ -206,6 +206,8 @@ Steering wheel card shows every number, ready to copy.
   "device"      part of the device's name, like "G29", if only that one should
                 work. Leave "" for any.
   "max_watts"   how strong the gas is all the way down
+  "setup"       true = ask the player to turn and press things instead, like the
+                Steering Wheel mod does. Then leave the six actions "".
 
 
 TRAILS (OPTIONAL)
@@ -251,7 +253,7 @@ BEFORE YOU SHARE IT
 - Send people the zip. They drop it in their mods folder and press Reload.
 
 Four full working examples come with the mod loader: Horse (something to
-ride), Robot (someone to be), Night Ride (just splash screens) and One-Hand Keys
+ride), Robot (someone to be), Night Ride (just splash screens) and Steering Wheel
 (just controls).
 Every setting there is, is listed in docs/MAKING_MODS.md on the mod loader's
 GitHub page.

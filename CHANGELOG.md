@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 (2026-12-26)
+- The steering wheel is its own mod now, **Steering Wheel**, in the mods folder like any other: switch
+  it off or delete it as you like. The built-in keyboard and gamepad are gone, and so is the One-Hand
+  Keys example; mods can still add both with `"controls"`.
+- New `"setup": true` for mods whose player should set the device up by turning and pressing.
+- Let go of the gas and the bike still coasts, but not as far.
+- Pausing with a wheel rolls the bike to a stop instead of freezing it.
+
 ## 1.6.0 (2026-12-26)
 - Drive the bike with a **keyboard**, a **steering wheel with gas and brake pedals**, or a
   **gamepad**: Mods panel, *Ride with*. Steering moves the bike across the trail, the gas gives the

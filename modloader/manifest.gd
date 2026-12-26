@@ -285,7 +285,8 @@ const ACTIONS := ["steer_left", "steer_right", "gas", "brake", "pause", "skip"]
 const INPUT_HELP := "write \"key W\", \"button 5\", \"axis 2\" or \"axis 2 from 1 to -1\""
 
 ## A mod's "controls": another device that rides the bike. {key, name, about,
-## max_watts, inputs}, or {} when every action is empty (the mod has none).
+## max_watts, setup, inputs}, or {} when every action is empty (the mod has none).
+## "setup": true asks the player to turn and press things instead (a steering wheel).
 static func _controls(src, mod: Dictionary) -> Dictionary:
 	if typeof(src) != TYPE_DICTIONARY:
 		mod.errors.append("\"controls\" must be a { ... } part.")
@@ -308,11 +309,14 @@ static func _controls(src, mod: Dictionary) -> Dictionary:
 		if not out.is_empty():
 			found[action] = out
 	for key: String in src:
-		if key not in ACTIONS and key not in ["name", "about", "device", "max_watts"]:
+		if key not in ACTIONS and key not in ["name", "about", "device", "max_watts", "setup"]:
 			mod.warnings.append("controls: \"%s\" is not a setting; the actions are %s." % [key, ", ".join(ACTIONS)])
-	if found.is_empty():
+	var setup: bool = typeof(src.get("setup")) == TYPE_BOOL and src.setup
+	if setup and not found.is_empty():
+		mod.warnings.append("controls: with \"setup\": true the player's own setup is used, not the inputs written here.")
+	if found.is_empty() and not setup:
 		return {}
-	if not found.has("gas") and not (found.has("steer_left") and found.has("steer_right")):
+	if not setup and not found.has("gas") and not (found.has("steer_left") and found.has("steer_right")):
 		mod.errors.append("\"controls\" needs a \"gas\", or a \"steer_left\" and a \"steer_right\".")
 	var watts := int(src.get("max_watts", 400))
 	if watts < 50 or watts > 1500:
@@ -321,7 +325,7 @@ static func _controls(src, mod: Dictionary) -> Dictionary:
 	var called := str(src.get("name", "")).strip_edges()
 	var about := str(src.get("about", "")).strip_edges()
 	return {"key": mod.id + "/controls", "name": called if called != "" else mod.name,
-		"about": about if about != "" else "From the mod %s" % mod.name, "max_watts": watts, "inputs": found}
+		"about": about if about != "" else "From the mod %s" % mod.name, "max_watts": watts, "setup": setup, "inputs": found}
 
 
 ## "key W", "button 5", "axis 2" (0 let go, 1 all the way) or "axis 2 from 1 to -1".

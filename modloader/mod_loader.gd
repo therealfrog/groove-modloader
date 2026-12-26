@@ -6,10 +6,10 @@ extends Node
 ## In a Groove with a Character screen (CharacterLook), the mods' characters are
 ## listed there with the game's bikes instead, and the game asks for them; riders
 ## who do not have the mod see the game's bike.
-## A keyboard, a steering wheel, a gamepad or a mod's own controls can ride the bike (controls.gd).
+## A mod's controls, like the Steering Wheel mod's, can ride the bike (controls.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.6.0"
+const VERSION := "1.6.1"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -24,7 +24,7 @@ var mods: Array = []             ## every mod found, broken ones too (see "error
 var bikes: Array = []            ## every bike of every working, enabled mod
 var problems := 0                ## mods that were asked to load but have errors
 var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
-var mod_controls: Array = []     ## every working, enabled mod's controls: {key, name, about, max_watts, inputs}
+var mod_controls: Array = []     ## every working, enabled mod's controls: {key, name, about, max_watts, setup, inputs}
 var controls: Node               ## what rides the bike besides a trainer (controls.gd)
 var splashes: Array = []         ## every working, enabled mod's splash screens: {key, name, opening, loading}
 var splash := AUTO               ## the chosen splash mod's id, "" for plain, or AUTO (never chosen: the first there is)
@@ -205,7 +205,7 @@ func scan() -> void:
 	if selected != "" and get_bike(selected).is_empty():
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)
 		selected = ""
-	if controls.picked.contains("/") and controls.inputs().is_empty():
+	if controls.picked != "" and controls.inputs().is_empty():
 		log_line("The chosen controls %s are gone; back to the trainer." % controls.picked)
 		controls.picked = ""
 	_register_with_game()
@@ -464,6 +464,8 @@ func _load_settings() -> void:
 	selected = str(cfg.get_value("mods", "bike", ""))
 	splash = str(cfg.get_value("mods", "splash", AUTO))
 	controls.picked = str(cfg.get_value("controls", "picked", ""))
+	if controls.picked == "wheel":       # (its name in 1.6.0, before it was a mod)
+		controls.picked = "therealfrog.steering-wheel/controls"
 	var saved = cfg.get_value("controls", "wheel", {})
 	controls.wheel = saved if typeof(saved) == TYPE_DICTIONARY else {}
 	for id in cfg.get_value("mods", "disabled", []):

@@ -1,5 +1,5 @@
 extends "res://devices/sim/simulated_trainer.gd"
-## Stands in for a smart trainer while a keyboard, a steering wheel or a gamepad
+## Stands in for a smart trainer while a steering wheel or another device
 ## rides the bike (controls.gd): the gas is told to the game as watts and rpm.
 ## It is a kind of the game's own simulator, so the game treats it as one: no
 ## auto-pause, and no real trainer turning up takes over in the middle of a ride.

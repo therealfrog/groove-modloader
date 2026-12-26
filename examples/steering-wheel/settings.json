@@ -1,0 +1,13 @@
+{
+  "id": "therealfrog.steering-wheel",
+  "name": "Steering Wheel",
+  "version": "1.0.0",
+  "author": "TheRealFrog",
+  "description": "Drive the bike with a steering wheel, with gas and brake pedals if you have them.",
+  "loader_version": ">=1.6.1",
+  "controls": {
+    "name": "Steering wheel",
+    "setup": true,
+    "max_watts": 400
+  }
+}

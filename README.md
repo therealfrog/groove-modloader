@@ -7,8 +7,8 @@ that walks when you ride slowly and gallops when you ride fast. They can leave t
 Mods can also add **splash screens**: the picture the game opens with and the picture shown
 while a level loads. A mod can bring characters, splash screens, or both.
 
-It also lets you **drive with something else than a trainer**: a keyboard, a steering wheel with
-gas and brake pedals, or a gamepad, alone or on a server. Mods can add other devices.
+Mods can also let you **drive with something else than a trainer**, alone or on a server. The
+**Steering Wheel** mod comes with the loader: a steering wheel, with gas and brake pedals.
 
 Newer versions of Groove have their own opening picture and loading screen. The loader leaves
 those alone and only swaps the pictures when you pick a mod's splash screens. On an older
@@ -73,9 +73,10 @@ in that folder, as on Windows.
 - Under **SPLASH SCREENS**, pick a mod's pictures, or *The game's own* to go back to Groove's
   picture (on an older Groove it says *Plain*: dark blue). The opening picture changes from
   the next time the game starts.
-- Under **RIDE WITH**, pick your trainer, the keyboard, a steering wheel or a gamepad. A wheel
-  has to be set up once: plug it in, press **Set up wheel** and do what it says. With a trainer
-  connected you still pedal, and these only steer and brake.
+- Under **RIDE WITH** (there when the Steering Wheel mod or another controls mod is installed),
+  pick your trainer or the steering wheel. A wheel has to be set up once: plug it in, press
+  **Set up wheel** and do what it says. With a trainer connected you still pedal, and it only
+  steers and brakes.
 - Under **INSTALLED MODS**, switch mods on and off and see any problems a mod has.
 - **Open mods folder** shows where mods go. Drop a mod's **.zip** in, press **Reload**.
 
@@ -96,7 +97,7 @@ file and a folder for each part it has: `bike` (something to ride, with its `tra
 Everything the rider needs (where to sit, how far to lean, where the hands and feet go) is in
 `settings.json`. Full examples: [examples/horse](examples/horse) (something to ride), [examples/robot](examples/robot) (a person),
 [examples/night-ride-splash](examples/night-ride-splash) (just splash screens) and
-[examples/one-hand-keys](examples/one-hand-keys) (just controls). All are installed
+[examples/steering-wheel](examples/steering-wheel) (just controls). All are installed
 with the loader.
 
 The quick way: download **groovemodtemplate.zip** from [Releases](../../releases). It is a mod with

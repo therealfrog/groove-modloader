@@ -60,7 +60,7 @@ Speeds are in km/h. Angles are in degrees.
   "version": "1.0.0",
   "author": "Your name",
   "description": "One or two sentences for the Mods panel.",
-  "loader_version": ">=1.6.0",
+  "loader_version": ">=1.6.1",
   "bike": { ...something to ride, see below... },
   "person": { ...someone to be, see below... },
   "controls": { ...another way to drive, see below... }
@@ -233,9 +233,10 @@ the game reads it before any mod is loaded. A mod with only splash screens needs
 
 ## Controls
 
-The loader itself lets a **keyboard**, a **steering wheel with pedals** or a **gamepad** drive the
-bike (Mods panel, *Ride with*). A mod can add its own, for other keys or a special device. A whole
-example is [examples/one-hand-keys](../examples/one-hand-keys):
+Another device that drives the bike: keys, a wheel, a gamepad. The player picks it in the Mods panel
+under *Ride with*. The loader comes with one such mod, for any **steering wheel with pedals**:
+[examples/steering-wheel](../examples/steering-wheel). It has `"setup": true`, which asks the player
+to turn and press things. Or write the inputs yourself:
 
 ```json
 "controls": {
@@ -257,12 +258,13 @@ example is [examples/one-hand-keys](../examples/one-hand-keys):
 | `steer_left`, `steer_right`, `gas`, `brake`, `pause`, `skip` | empty | What does it: one input or a `[ ... ]` list. There must be a `gas`, or both steers. |
 | `name`, `about` | the mod's name | Shown in the Mods panel. |
 | `device` | `""` | Part of the device's name (any case) when only that one counts; `""` for any. |
+| `setup` | `false` | `true`: the player sets it up in the Mods panel, and the six actions stay empty. |
 | `max_watts` | `400` | Watts with the gas all the way down, 50 to 1500. |
 
 An input is `"key W"`, `"button 5"`, `"axis 2"` (0 let go, 1 all the way) or
 `"axis 2 from 1 to -1"` (the value let go, then all the way). Every make of wheel counts
-differently: run **Set up wheel** in the Mods panel once, and the *Steering wheel* card shows the
-numbers of yours.
+differently: run **Set up wheel** in the Mods panel once (it comes with the Steering Wheel mod), and
+the *Steering wheel* card shows the numbers of yours.
 
 How they behave:
 
