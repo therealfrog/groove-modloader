@@ -1,0 +1,20 @@
+{
+  "id": "therealfrog.one-hand-keys",
+  "name": "One-Hand Keys",
+  "version": "1.0.0",
+  "author": "TheRealFrog",
+  "description": "Ride with one hand on the right side of the keyboard: I is gas, K is the brake, J and L steer.",
+  "loader_version": ">=1.6.0",
+  "controls": {
+    "name": "One-Hand Keys",
+    "about": "I gas, K brake, J and L steer. P pauses, O skips.",
+    "device": "",
+    "steer_left": "key J",
+    "steer_right": "key L",
+    "gas": "key I",
+    "brake": "key K",
+    "pause": "key P",
+    "skip": "key O",
+    "max_watts": 300
+  }
+}

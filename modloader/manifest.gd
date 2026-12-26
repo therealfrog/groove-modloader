@@ -59,7 +59,7 @@ static func settings_path(dir: String) -> String:
 ## Parse <dir>/settings.json. Returns a mod Dictionary; check its "errors".
 static func read(dir: String, loader_version: String) -> Dictionary:
 	var mod := {"dir": dir, "id": dir.get_file(), "name": dir.get_file(), "version": "?", "author": "?",
-		"description": "", "bikes": [], "people": [], "splash": {}, "errors": [], "warnings": [], "hold": false}
+		"description": "", "bikes": [], "people": [], "controls": {}, "splash": {}, "errors": [], "warnings": [], "hold": false}
 	mod.hold = load_switch(dir, mod) == "no"
 	var path := settings_path(dir)
 	if path == "":
@@ -95,6 +95,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		mod.errors.append("Needs mod loader %s; this is %s. Update the mod loader." % [needs, loader_version])
 	# A mod can bring characters (things to ride), splash screens, or both.
 	mod.splash = _splash(d.get("splashscreens", null), mod)
+	mod.controls = _controls(d.get("controls", {}), mod)
 	var bikes = d.get("characters", d.get("bikes", []))
 	if typeof(bikes) != TYPE_ARRAY:
 		mod.errors.append("\"characters\" must be a [ ... ] list.")
@@ -104,8 +105,8 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		var one := _section(d.get(part, {}), part, mod)
 		if not one.is_empty():
 			bikes.append(one)
-	if bikes.is_empty() and mod.splash.is_empty() and mod.errors.is_empty():
-		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike or person folder, or opening and loading pictures in the splashscreens folder.")
+	if bikes.is_empty() and mod.splash.is_empty() and mod.controls.is_empty() and mod.errors.is_empty():
+		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike or person folder, opening and loading pictures in the splashscreens folder, or fill in \"controls\" in settings.json.")
 		return mod
 	var seen := {}
 	for i in bikes.size():
@@ -278,6 +279,72 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	if b.kind == "mount" and b.animations.is_empty():
 		mod.warnings.append("%s: a mount with no \"animations\" will not move its legs." % where)
 	return b
+
+
+const ACTIONS := ["steer_left", "steer_right", "gas", "brake", "pause", "skip"]
+const INPUT_HELP := "write \"key W\", \"button 5\", \"axis 2\" or \"axis 2 from 1 to -1\""
+
+## A mod's "controls": another device that rides the bike. {key, name, about,
+## max_watts, inputs}, or {} when every action is empty (the mod has none).
+static func _controls(src, mod: Dictionary) -> Dictionary:
+	if typeof(src) != TYPE_DICTIONARY:
+		mod.errors.append("\"controls\" must be a { ... } part.")
+		return {}
+	var device := str(src.get("device", "")).strip_edges()
+	var found := {}
+	for action: String in ACTIONS:
+		var list = src.get(action, "")
+		if typeof(list) != TYPE_ARRAY:
+			list = [list]
+		var out := []
+		for text in list:
+			if str(text).strip_edges() == "":
+				continue
+			var one := _input(str(text), device)
+			if one.is_empty():
+				mod.errors.append("controls \"%s\": \"%s\" is not something to press or turn; %s." % [action, text, INPUT_HELP])
+			else:
+				out.append(one)
+		if not out.is_empty():
+			found[action] = out
+	for key: String in src:
+		if key not in ACTIONS and key not in ["name", "about", "device", "max_watts"]:
+			mod.warnings.append("controls: \"%s\" is not a setting; the actions are %s." % [key, ", ".join(ACTIONS)])
+	if found.is_empty():
+		return {}
+	if not found.has("gas") and not (found.has("steer_left") and found.has("steer_right")):
+		mod.errors.append("\"controls\" needs a \"gas\", or a \"steer_left\" and a \"steer_right\".")
+	var watts := int(src.get("max_watts", 400))
+	if watts < 50 or watts > 1500:
+		mod.warnings.append("controls: \"max_watts\" works from 50 to 1500.")
+		watts = clampi(watts, 50, 1500)
+	var called := str(src.get("name", "")).strip_edges()
+	var about := str(src.get("about", "")).strip_edges()
+	return {"key": mod.id + "/controls", "name": called if called != "" else mod.name,
+		"about": about if about != "" else "From the mod %s" % mod.name, "max_watts": watts, "inputs": found}
+
+
+## "key W", "button 5", "axis 2" (0 let go, 1 all the way) or "axis 2 from 1 to -1".
+## {} when it is none of these.
+static func _input(text: String, device: String) -> Dictionary:
+	var words := text.strip_edges().split(" ", false)
+	if words.size() < 2:
+		return {}
+	match words[0].to_lower():
+		"key":
+			var code := OS.find_keycode_from_string(" ".join(words.slice(1)))
+			return {"key": code} if code != KEY_NONE else {}
+		"button":
+			return {"button": int(words[1]), "device": device} if words.size() == 2 and words[1].is_valid_int() else {}
+		"axis":
+			if not words[1].is_valid_int():
+				return {}
+			if words.size() == 2:
+				return {"axis": int(words[1]), "from": 0.03, "to": 1.0, "device": device}
+			if words.size() == 6 and words[2] == "from" and words[4] == "to" and words[3].is_valid_float() and words[5].is_valid_float() \
+					and not is_equal_approx(float(words[3]), float(words[5])):
+				return {"axis": int(words[1]), "from": float(words[3]), "to": float(words[5]), "device": device}
+	return {}
 
 
 ## A mod's splash screens: {"opening": path, "loading": path}, or {} when it

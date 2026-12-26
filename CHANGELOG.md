@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 (2026-12-26)
+- Drive the bike with a **keyboard**, a **steering wheel with gas and brake pedals**, or a
+  **gamepad**: Mods panel, *Ride with*. Steering moves the bike across the trail, the gas gives the
+  watts, the brake brakes. With a smart trainer connected you pedal, and they steer and brake.
+- **Set up wheel** works out any make of wheel and pedals by asking you to turn and press them.
+- Mods can add other devices with `"controls"` in settings.json. New example mod: One-Hand Keys.
+- Works on servers. Riders with the mod loader see each other steer; others see a normal rider, and
+  the server needs no change.
+
 ## 1.5.0 (2026-12-23)
 - Simpler mod folders: `settings.json` at the top, and a folder for each part: `bike` (with its
   `trails` inside), `person` and `splashscreens`. Older mods still work as they are.

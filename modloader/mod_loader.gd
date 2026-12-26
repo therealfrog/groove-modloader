@@ -6,9 +6,10 @@ extends Node
 ## In a Groove with a Character screen (CharacterLook), the mods' characters are
 ## listed there with the game's bikes instead, and the game asks for them; riders
 ## who do not have the mod see the game's bike.
+## A keyboard, a steering wheel, a gamepad or a mod's own controls can ride the bike (controls.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.5.0"
+const VERSION := "1.6.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -23,6 +24,8 @@ var mods: Array = []             ## every mod found, broken ones too (see "error
 var bikes: Array = []            ## every bike of every working, enabled mod
 var problems := 0                ## mods that were asked to load but have errors
 var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
+var mod_controls: Array = []     ## every working, enabled mod's controls: {key, name, about, max_watts, inputs}
+var controls: Node               ## what rides the bike besides a trainer (controls.gd)
 var splashes: Array = []         ## every working, enabled mod's splash screens: {key, name, opening, loading}
 var splash := AUTO               ## the chosen splash mod's id, "" for plain, or AUTO (never chosen: the first there is)
 const AUTO := "*"
@@ -46,8 +49,12 @@ func _ready() -> void:
 	_Manifest = load(here.path_join("manifest.gd"))
 	_Controller = load(here.path_join("bike_controller.gd"))
 	log_line("Groove Mod Loader %s (Godot %s on %s); mods in %s" % [VERSION, Engine.get_version_info().string, OS.get_name(), mods_dir])
+	controls = load(here.path_join("controls.gd")).new()
+	controls.name = "Controls"
+	controls.loader = self
 	_load_settings()
 	scan()
+	add_child(controls)
 	get_tree().node_added.connect(_on_node_added)
 	var menu: Node = load(here.path_join("mods_menu.gd")).new()
 	menu.loader = self
@@ -147,6 +154,7 @@ func scan() -> void:
 	mods.clear()
 	bikes.clear()
 	splashes.clear()
+	mod_controls.clear()
 	_models.clear()
 	DirAccess.make_dir_recursive_absolute(mods_dir)
 	var found := []   # [zip name, unpacked folder with settings.json]; every mod is one .zip
@@ -160,7 +168,7 @@ func scan() -> void:
 		var mod: Dictionary
 		if entry[1] == "":
 			mod = {"dir": "", "id": "zip:" + d, "name": d.get_basename(), "version": "?", "author": "?", "description": "",
-				"bikes": [], "people": [], "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
+				"bikes": [], "people": [], "controls": {}, "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
 		else:
 			mod = _Manifest.read(entry[1], VERSION)
 		mod.source = d
@@ -183,16 +191,23 @@ func scan() -> void:
 			has.append("%d character%s" % [count, "" if count == 1 else "s"])
 		if not mod.splash.is_empty():
 			has.append("splash screens")
+		if not mod.controls.is_empty():
+			has.append("controls")
 		log_line("Found %s %s by %s (%s)%s" % [mod.name, mod.version, mod.author, ", ".join(has),
 			" - its load.txt says load = no" if mod.get("hold", false) else ("" if mod.enabled else " - switched off")])
 		if mod.enabled and not mod.get("hold", false) and not mod.splash.is_empty():
 			splashes.append({"key": mod.id, "name": mod.name, "opening": mod.splash.opening, "loading": mod.splash.loading})
 		if mod.enabled and not mod.get("hold", false):
+			if not mod.controls.is_empty():
+				mod_controls.append(mod.controls)
 			bikes.append_array(mod.bikes)
 			problems += _register_people(mod)
 	if selected != "" and get_bike(selected).is_empty():
 		log_line("The chosen bike %s is gone; riding the game's own." % selected)
 		selected = ""
+	if controls.picked.contains("/") and controls.inputs().is_empty():
+		log_line("The chosen controls %s are gone; back to the trainer." % controls.picked)
+		controls.picked = ""
 	_register_with_game()
 	mods_changed.emit()
 	if _loading:
@@ -256,6 +271,13 @@ func select(key: String) -> void:
 	selected = key
 	_save_settings()
 	log_line("Bike: %s" % (key if key != "" else "the game's own"))
+	selection_changed.emit()
+
+
+## Pick what rides the bike: "" for the trainer (see controls.gd).
+func pick_controls(key: String) -> void:
+	controls.pick(key)
+	_save_settings()
 	selection_changed.emit()
 
 
@@ -441,6 +463,9 @@ func _load_settings() -> void:
 		return
 	selected = str(cfg.get_value("mods", "bike", ""))
 	splash = str(cfg.get_value("mods", "splash", AUTO))
+	controls.picked = str(cfg.get_value("controls", "picked", ""))
+	var saved = cfg.get_value("controls", "wheel", {})
+	controls.wheel = saved if typeof(saved) == TYPE_DICTIONARY else {}
 	for id in cfg.get_value("mods", "disabled", []):
 		disabled[str(id)] = true
 
@@ -450,4 +475,6 @@ func _save_settings() -> void:
 	cfg.set_value("mods", "bike", selected)
 	cfg.set_value("mods", "splash", splash)
 	cfg.set_value("mods", "disabled", disabled.keys())
+	cfg.set_value("controls", "picked", controls.picked)
+	cfg.set_value("controls", "wheel", controls.wheel)
 	cfg.save(SETTINGS)

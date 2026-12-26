@@ -40,7 +40,8 @@ $VERB the mod loader? It changes no game file, and $UNINSTALL_NAME removes it al
 
 Horse: ride a horse instead of the bike.
 Night Ride: splash screens for when the game opens and loads.
-Robot: be a robot (needs a Groove with a Character screen)." "Add them" "No thanks" y || EXAMPLES=0
+Robot: be a robot (needs a Groove with a Character screen).
+One-Hand Keys: drive with I, J, K and L." "Add them" "No thanks" y || EXAMPLES=0
 fi
 
 # 1. The loader's scripts.

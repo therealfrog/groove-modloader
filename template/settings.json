@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "",
   "description": "",
-  "loader_version": ">=1.5.0",
+  "loader_version": ">=1.6.0",
 
   "bike": {
     "kind": "mount",
@@ -32,5 +32,18 @@
     "size": 1.0,
     "turn_degrees": 0,
     "bones": {}
+  },
+
+  "controls": {
+    "name": "",
+    "about": "",
+    "device": "",
+    "steer_left": "",
+    "steer_right": "",
+    "gas": "",
+    "brake": "",
+    "pause": "",
+    "skip": "",
+    "max_watts": 400
   }
 }

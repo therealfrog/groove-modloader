@@ -6,7 +6,8 @@ Releases page) is a mod with most of this filled in, with a plain how-to text fi
 A mod is one **.zip file** in Groove's `mods` folder. It has to be a zip: loose folders
 are not read. A mod can bring a **bike** (anything to ride, animals too), a **person** (someone
 to be) and **splash screens** (the pictures shown while the game opens and while a level loads):
-any one of them, or all three. Each has its own folder, and `settings.json` sits beside them:
+any one of them, or all three. Each has its own folder, and `settings.json` sits beside them.
+It can also bring **controls**, another device that drives the bike; those are only in `settings.json`:
 
 ```
 mods/
@@ -59,9 +60,10 @@ Speeds are in km/h. Angles are in degrees.
   "version": "1.0.0",
   "author": "Your name",
   "description": "One or two sentences for the Mods panel.",
-  "loader_version": ">=1.5.0",
+  "loader_version": ">=1.6.0",
   "bike": { ...something to ride, see below... },
-  "person": { ...someone to be, see below... }
+  "person": { ...someone to be, see below... },
+  "controls": { ...another way to drive, see below... }
 }
 ```
 
@@ -72,6 +74,7 @@ Speeds are in km/h. Angles are in degrees.
 | `loader_version` | no | The loader versions this mod works with, like `>=1.0.0`. |
 | `bike` | to ride something | How the model in the `bike` folder looks, moves and seats its rider. |
 | `person` | no | Settings for the model in the `person` folder, if it needs any. |
+| `controls` | no | Keys, buttons, pedals or a wheel that drive the bike. |
 
 Splash screens need nothing here.
 
@@ -227,6 +230,51 @@ The player picks a mod's splash screens in the Mods panel under **Splash screens
 to Groove's picture; on an older Groove it says *Plain*, dark blue with no picture). The opening picture is used from the next start of the game, because
 the game reads it before any mod is loaded. A mod with only splash screens needs just `id`,
 `name` and `author` in its `settings.json`; see [examples/night-ride-splash](../examples/night-ride-splash).
+
+## Controls
+
+The loader itself lets a **keyboard**, a **steering wheel with pedals** or a **gamepad** drive the
+bike (Mods panel, *Ride with*). A mod can add its own, for other keys or a special device. A whole
+example is [examples/one-hand-keys](../examples/one-hand-keys):
+
+```json
+"controls": {
+  "name": "My racing wheel",
+  "about": "Pedals and paddles",
+  "device": "G29",
+  "steer_left": "axis 0 from 0 to -0.5",
+  "steer_right": "axis 0 from 0 to 0.5",
+  "gas": ["axis 2 from 1 to -1", "key W"],
+  "brake": "axis 3 from 1 to -1",
+  "pause": "button 9",
+  "skip": "button 5",
+  "max_watts": 400
+}
+```
+
+| Field | Default | What it is |
+|---|---|---|
+| `steer_left`, `steer_right`, `gas`, `brake`, `pause`, `skip` | empty | What does it: one input or a `[ ... ]` list. There must be a `gas`, or both steers. |
+| `name`, `about` | the mod's name | Shown in the Mods panel. |
+| `device` | `""` | Part of the device's name (any case) when only that one counts; `""` for any. |
+| `max_watts` | `400` | Watts with the gas all the way down, 50 to 1500. |
+
+An input is `"key W"`, `"button 5"`, `"axis 2"` (0 let go, 1 all the way) or
+`"axis 2 from 1 to -1"` (the value let go, then all the way). Every make of wheel counts
+differently: run **Set up wheel** in the Mods panel once, and the *Steering wheel* card shows the
+numbers of yours.
+
+How they behave:
+
+- **Without a smart trainer** the gas gives the watts, and Home's big button starts the ride. The
+  gas also starts the clock. It is no exercise, so do not share those rides as workouts.
+- **With a smart trainer connected** you pedal; the controls only steer and brake.
+- Steering moves the bike across the trail, about 1.2 m to either side (less on a narrow mountain
+  path). The trail's own bends are followed by themselves.
+- Keys the controls use do nothing else during a ride (S and D are Skip and Devices in Groove).
+- **On a server** everything works the same. Riders who have the mod loader (1.6.0 or newer) see
+  each other steer; everyone else sees a normal rider in the lane. The server needs nothing: the
+  steering travels in the last digits of the distance, which changes it by 4 mm at most.
 
 ## Making the model
 

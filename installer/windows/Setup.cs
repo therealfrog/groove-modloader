@@ -789,7 +789,7 @@ class SetupForm : Form
         }
         else
         {
-            ex = Put(new Check("Add the example mods: Horse, Night Ride and Robot", examples), X0, y, W0, 30);
+            ex = Put(new Check("Add the example mods: Horse, Night Ride, Robot and One-Hand Keys", examples), X0, y, W0, 30);
             ex.Click += delegate { examples = ex.Checked; };
             remove = Put(new Btn("Remove the mod loader from this game", 2), X0, y + 36, 300, 26);
             remove.Click += delegate { removing = true; PageWork(shown[picked]); };

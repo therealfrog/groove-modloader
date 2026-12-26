@@ -2,8 +2,8 @@
   GROOVE MOD TEMPLATE  -  how to make your own mod
 ==============================================================================
 
-This folder IS your mod. A mod can have any of these three parts. Each part
-has its own folder:
+This folder IS your mod. A mod can have any of these four parts. The first
+three have their own folder:
 
   bike            something to RIDE instead of the bike: a horse, a dragon,
                   a different bike. Its trails folder is for the prints it
@@ -11,15 +11,17 @@ has its own folder:
   person          someone to BE: a robot, an alien, you.
   splashscreens   the pictures the game shows while it opens and while a
                   level loads.
+  controls        another way to drive the bike: keys, a steering wheel, a
+                  gamepad. No folder: it is just a few lines in settings.json.
 
-Use one part, two, or all three. A folder you put nothing in is skipped, so
+Use one part or all of them. A folder you put nothing in is skipped, so
 you can just leave it there.
 
 The boring settings are already filled in. The parts only YOU can know (the
 mod's name, your name) are left EMPTY, like this:   "name": ""
 You type between the quotes:   "name": "Dragon"
 
-You need the Groove Mod Loader in your game first (1.5.0 or newer).
+You need the Groove Mod Loader in your game first (1.6.0 or newer).
 
 
 WHAT IS IN THIS FOLDER
@@ -70,6 +72,7 @@ THE 6 STEPS
    Something to ride:   the Character screen, under Bike
    Someone to be:       the Character screen, under Body
    Splash screens:      the Mods panel, under Splash screens
+   Controls:            the Mods panel, under Ride with
    (In an older Groove with no Character screen, things to ride are picked in
    the Mods panel, and people do not work yet.)
 
@@ -106,8 +109,9 @@ About the mod (top of the file):
   "description"   FILL IN. One or two sentences about the mod.
   "loader_version"  Leave it. It says which mod loader the mod needs.
 
-The rest is in two parts, "bike" and "person". If a part's folder has no model
-in it, the game skips that part. You can leave it alone or delete it.
+The rest is in three parts: "bike", "person" and "controls". If a part's folder
+has no model in it, or the controls are all empty, the game skips that part. You
+can leave it alone or delete it.
 
 About the thing you ride (inside "bike"):
 
@@ -169,6 +173,41 @@ Want to call the thing you ride something else than the mod? Add a line like
 "name": "Shadow",   inside "bike" or "person". Without it, the mod's name is used.
 
 
+CONTROLS (OPTIONAL)
+-------------------
+
+You do NOT need a mod to use a keyboard, a steering wheel or a gamepad. The mod
+loader already does those: Mods button -> "Ride with". Make a mod when you want
+your own keys, or want to share a setup for a special device.
+
+Six things can be controlled:
+
+  "steer_left"  "steer_right"  "gas"  "brake"  "pause"  "skip"
+
+For each one, write what to press or turn. Leave "" for the ones you do not use:
+
+  "key W"                  a key on the keyboard (also "key Up", "key Space")
+  "button 5"               a button on a wheel or gamepad
+  "axis 2"                 a pedal, trigger or stick: 0 is let go, 1 is all the way
+  "axis 2 from 1 to -1"    the same, when yours counts differently: first the
+                           number when let go, then the number all the way
+
+More than one works too:   "gas": ["key W", "key Up"]
+
+Steering with a wheel uses the same axis twice:
+  "steer_left":  "axis 0 from 0 to -1",
+  "steer_right": "axis 0 from 0 to 1",
+
+How do I find my numbers? Mods button -> "Set up wheel". When it is done, the
+Steering wheel card shows every number, ready to copy.
+
+  "name"        what it is called in the Mods panel
+  "about"       one line under the name, like "I gas, K brake"
+  "device"      part of the device's name, like "G29", if only that one should
+                work. Leave "" for any.
+  "max_watts"   how strong the gas is all the way down
+
+
 TRAILS (OPTIONAL)
 -----------------
 
@@ -211,7 +250,8 @@ BEFORE YOU SHARE IT
 - Delete the PUT_YOUR_..._HERE.txt notes if you like (they do no harm).
 - Send people the zip. They drop it in their mods folder and press Reload.
 
-Three full working examples come with the mod loader: Horse (something to
-ride), Robot (someone to be) and Night Ride (just splash screens).
+Four full working examples come with the mod loader: Horse (something to
+ride), Robot (someone to be), Night Ride (just splash screens) and One-Hand Keys
+(just controls).
 Every setting there is, is listed in docs/MAKING_MODS.md on the mod loader's
 GitHub page.
