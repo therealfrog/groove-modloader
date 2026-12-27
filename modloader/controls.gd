@@ -39,6 +39,10 @@ var _Trainer: GDScript
 var _Lane: GDScript
 var _Share: GDScript
 var _theirs := {}                ## rider id -> metres right they are drawn, eased
+var _Bars: GDScript
+var _bars := {}                  ## rider node -> its handlebars.gd, or null for a bike whose bars stay put
+var _their_steer := {}           ## rider id -> -1 left .. 1 right, from how they move across the trail
+const BARS_SEEN := 45.0          ## metres within which the others' bars turn
 var _look := 0.0                 ## seconds until the home screen is looked at again
 var _trainer: Node               ## ours, while it is the game's trainer
 var _keys := {}                  ## keycode -> true while held
@@ -54,6 +58,7 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://devices/sim/simulated_trainer.gd"):
 		_Trainer = load(loader.here.path_join("control_trainer.gd"))
 	_Share = load(loader.here.path_join("control_share.gd"))
+	_Bars = load(loader.here.path_join("handlebars.gd"))
 	if ResourceLoader.exists("res://scene/rider/other_riders.gd"):
 		_Lane = load(loader.here.path_join("control_lane.gd"))
 	Input.joy_connection_changed.connect(_on_joy)
@@ -131,6 +136,8 @@ func _ride_began(ride: Node) -> void:
 	_drift = 0.0
 	any_ride = ride
 	_theirs.clear()
+	_their_steer.clear()
+	_bars.clear()
 	if inputs().is_empty():
 		return
 	if not (ride.get("_scene") is Node3D or ride.get("_scene") is Control) or ride.get("_runner") == null:
@@ -237,9 +244,17 @@ func _show_others(scene: Node, delta: float) -> void:
 		var last = track.get("_last")
 		var to: float = _Share.find(last.distance) if last is Dictionary and last.has("distance") else NAN
 		var at: float = lerpf(_theirs.get(id, 0.0), 0.0 if is_nan(to) else to, 1.0 - exp(-6.0 * delta))
-		_theirs[id] = at
 		var r: Node3D = others._shown[id].rider
-		if absf(at) < 0.01 or not r.visible:
+		# Which way their bars point is not sent, but a rider moves across the trail as they steer.
+		var across: float = (at - _theirs.get(id, at)) / maxf(delta, 0.001)
+		_theirs[id] = at
+		var turned: float = clampf(across / clampf(track.speed * 0.45, 0.4, 2.4), -1.0, 1.0) if track.speed > 0.3 else 0.0
+		_their_steer[id] = lerpf(_their_steer.get(id, 0.0), turned, 1.0 - exp(-4.0 * delta))
+		if not r.visible:
+			continue
+		if r.global_position.distance_to(scene.rider.global_position) < BARS_SEEN and (absf(_their_steer[id]) > 0.02 or _bars.has(r)):
+			_turn_bars(r, _their_steer[id], track.speed, delta)
+		if absf(at) < 0.01:
 			continue
 		var was := r.global_position
 		var pos := was + (r.global_basis.z * Vector3(1.0, 0.0, 1.0)).normalized().cross(Vector3.UP) * at
@@ -273,6 +288,13 @@ func _home_button() -> void:
 				page.start()
 			else:
 				page._on_ride())
+
+
+func _turn_bars(r: Node3D, to: float, speed: float, delta: float) -> void:
+	if not _bars.has(r):
+		_bars[r] = _Bars.new(r) if _Bars.fits(r) else null
+	if _bars[r] != null:
+		_bars[r].turn(to, speed, delta)
 
 
 func _move(delta: float) -> void:
@@ -319,6 +341,8 @@ func _move(delta: float) -> void:
 	var turn := clampf(atan2(_drift, maxf(speed, 2.0)), -0.35, 0.35)
 	rider.rotation.y -= turn
 	rider.lean += turn * 0.6
+	if rider.visible:                    # (in first person nobody sees them)
+		_turn_bars(rider, steer, speed, delta)
 	if scene.get("fpv") == true:
 		scene.camera.global_rotate(Vector3.UP, -turn * 0.5)
 

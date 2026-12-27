@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 (2026-12-27)
+- **The handlebars turn when you steer**, with the fork, the front wheel and the rider's hands. On a
+  server, riders with this mod loader see it on each other's bikes too. For the game's own bikes;
+  a mod's bike or animal stays as it is.
+- Your own bike is seen in a Groove whose ride can be watched from outside (second or third person).
+
 ## 1.6.0 (2026-12-27)
 Takes the place of the first 1.6.0 and of 1.6.1, which let a mod's gas make up to 1500 watts.
 - Drive the bike with a **steering wheel with gas and brake pedals**. It is a mod, **Steering Wheel**,

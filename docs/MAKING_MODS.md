@@ -271,6 +271,7 @@ How they behave:
 - **Without a smart trainer** the gas gives the watts, and Home's big button starts the ride. The
   gas also starts the clock. It is no exercise, so do not share those rides as workouts.
 - **With a smart trainer connected** you pedal; the controls only steer and brake.
+- The handlebars, front wheel and hands of the game's own bikes turn with the steering. A mod's bike does not.
 - Steering moves the bike across the trail, about 1.2 m to either side (less on a narrow mountain
   path). The trail's own bends are followed by themselves.
 - While a mod with `controls` is switched on, the rider cannot take part in competitions
