@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 (2026-12-26)
+- **200 watts is the most a mod's gas can make.** A mod with a higher `"max_watts"` does not load, and
+  the Mods panel says why. The Steering Wheel mod went from 400 to 200.
+- **Ready for competitions.** The Mods panel shows whether you could enter one: not while a mod with
+  `"controls"` is on, and not when the loader's files have been changed. For the game there is a check
+  that does not trust the loader: [docs/COMPETITIONS.md](docs/COMPETITIONS.md).
+
 ## 1.6.1 (2026-12-26)
 - The steering wheel is its own mod now, **Steering Wheel**, in the mods folder like any other: switch
   it off or delete it as you like. The built-in keyboard and gamepad are gone, and so is the One-Hand

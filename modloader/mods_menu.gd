@@ -166,6 +166,12 @@ func _refresh() -> void:
 		for sp in loader.splashes:
 			var id: String = sp.key
 			_choice(sp.name, "While the game opens (from the next start) and while levels load", now == id, func() -> void: loader.select_splash(id))
+	_section("Competitions")
+	var why: PackedStringArray = loader.competition_reasons()
+	if why.is_empty():
+		_label(_body, "✓ Nothing here keeps you out of a competition.", 13, 500, GREEN).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for r in why:
+		_label(_body, "✕ Not allowed: " + r, 13, 500, YELLOW).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_section("Installed mods")
 	if loader.mods.is_empty():
 		_label(_body, "No mods yet. Put a mod's .zip file in the mods folder, then press Reload.", 15, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

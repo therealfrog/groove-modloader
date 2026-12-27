@@ -205,7 +205,8 @@ Steering wheel card shows every number, ready to copy.
   "about"       one line under the name, like "I gas, K brake"
   "device"      part of the device's name, like "G29", if only that one should
                 work. Leave "" for any.
-  "max_watts"   how strong the gas is all the way down
+  "max_watts"   how strong the gas is all the way down. 200 is the most: a mod
+                that asks for more does not load.
   "setup"       true = ask the player to turn and press things instead, like the
                 Steering Wheel mod does. Then leave the six actions "".
 

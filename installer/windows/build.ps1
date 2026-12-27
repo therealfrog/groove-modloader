@@ -19,7 +19,7 @@ function Add-Folder($zip, [string]$dir, [string]$prefix) {
     }
 }
 
-# payload.zip: modloader/*.gd and mods/<example>.zip (each example mod is itself a zip).
+# payload.zip: modloader/*.gd with their fingerprint.txt (tools/fingerprint.py) and mods/<example>.zip (each example mod is itself a zip).
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("groove-setup-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path (Join-Path $work 'mods') | Out-Null
 try {
@@ -31,7 +31,7 @@ try {
     $payload = Join-Path $work 'payload.zip'
     $z = [System.IO.Compression.ZipFile]::Open($payload, 'Create')
     try {
-        foreach ($f in Get-ChildItem -LiteralPath (Join-Path $root 'modloader') -Filter '*.gd' -File) {
+        foreach ($f in Get-ChildItem -Path (Join-Path $root 'modloader\*') -Include '*.gd', 'fingerprint.txt' -File) {
             [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f.FullName, "modloader/$($f.Name)") | Out-Null
         }
         Add-Folder $z (Join-Path $work 'mods') 'mods/'

@@ -21,7 +21,6 @@ const REACH_NARROW := 0.45       ## on a real mountain path
 const BRAKING := 6.0             ## m/s² with the brake all the way in
 const COASTING := 1.2            ## and with the gas let go, on top of the game's own slowing: it rolls on, not for ages
 const STOPPING := 2.0            ## and paused, on a Groove that would ride on
-const MAX_WATTS := 400
 const KEY_RISE := 1.2            ## how fast a key works its way in, per second (a pedal is as fast as the foot)
 const KEY_STEER_RISE := 4.0
 const FALL := 4.0
@@ -108,8 +107,8 @@ func _picked_name() -> String:
 func _full_watts() -> int:
 	for c: Dictionary in loader.mod_controls:
 		if c.key == picked:
-			return c.max_watts
-	return MAX_WATTS
+			return mini(c.max_watts, loader._Manifest.MAX_WATTS)
+	return 0
 
 
 func pick(key: String) -> void:

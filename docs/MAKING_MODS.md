@@ -249,7 +249,7 @@ to turn and press things. Or write the inputs yourself:
   "brake": "axis 3 from 1 to -1",
   "pause": "button 9",
   "skip": "button 5",
-  "max_watts": 400
+  "max_watts": 200
 }
 ```
 
@@ -259,7 +259,7 @@ to turn and press things. Or write the inputs yourself:
 | `name`, `about` | the mod's name | Shown in the Mods panel. |
 | `device` | `""` | Part of the device's name (any case) when only that one counts; `""` for any. |
 | `setup` | `false` | `true`: the player sets it up in the Mods panel, and the six actions stay empty. |
-| `max_watts` | `400` | Watts with the gas all the way down, 50 to 1500. |
+| `max_watts` | `200` | Watts with the gas all the way down, 50 to 200. **200 is a hard limit: a mod that asks for more does not load.** |
 
 An input is `"key W"`, `"button 5"`, `"axis 2"` (0 let go, 1 all the way) or
 `"axis 2 from 1 to -1"` (the value let go, then all the way). Every make of wheel counts
@@ -273,6 +273,8 @@ How they behave:
 - **With a smart trainer connected** you pedal; the controls only steer and brake.
 - Steering moves the bike across the trail, about 1.2 m to either side (less on a narrow mountain
   path). The trail's own bends are followed by themselves.
+- While a mod with `controls` is switched on, the rider cannot take part in competitions
+  ([COMPETITIONS.md](COMPETITIONS.md)).
 - Keys the controls use do nothing else during a ride (S and D are Skip and Devices in Groove).
 - **On a server** everything works the same. Riders who have the mod loader (1.6.0 or newer) see
   each other steer; everyone else sees a normal rider in the lane. The server needs nothing: the

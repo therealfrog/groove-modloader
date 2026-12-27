@@ -281,6 +281,8 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 	return b
 
 
+## The most watts a mod's gas may make. A mod that asks for more does not load.
+const MAX_WATTS := 200
 const ACTIONS := ["steer_left", "steer_right", "gas", "brake", "pause", "skip"]
 const INPUT_HELP := "write \"key W\", \"button 5\", \"axis 2\" or \"axis 2 from 1 to -1\""
 
@@ -318,10 +320,13 @@ static func _controls(src, mod: Dictionary) -> Dictionary:
 		return {}
 	if not setup and not found.has("gas") and not (found.has("steer_left") and found.has("steer_right")):
 		mod.errors.append("\"controls\" needs a \"gas\", or a \"steer_left\" and a \"steer_right\".")
-	var watts := int(src.get("max_watts", 400))
-	if watts < 50 or watts > 1500:
-		mod.warnings.append("controls: \"max_watts\" works from 50 to 1500.")
-		watts = clampi(watts, 50, 1500)
+	var asked = src.get("max_watts", MAX_WATTS)
+	if typeof(asked) not in [TYPE_FLOAT, TYPE_INT] or not float(asked) <= MAX_WATTS:
+		mod.errors.append("controls: \"max_watts\" must be a number, %d at most. That is the limit for every mod." % MAX_WATTS)
+		return {}
+	if asked < 50:
+		mod.warnings.append("controls: \"max_watts\" works from 50 to %d; using 50." % MAX_WATTS)
+	var watts := int(maxf(asked, 50.0))
 	var called := str(src.get("name", "")).strip_edges()
 	var about := str(src.get("about", "")).strip_edges()
 	return {"key": mod.id + "/controls", "name": called if called != "" else mod.name,

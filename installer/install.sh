@@ -46,7 +46,7 @@ fi
 
 # 1. The loader's scripts.
 mkdir -p "$HOME_DIR/modloader" || fail "Could not write to $HOME_DIR (is Groove in a folder you can change?)"
-cp "$ROOT/modloader/"*.gd "$HOME_DIR/modloader/"
+cp "$ROOT/modloader/"*.gd "$ROOT/modloader/fingerprint.txt" "$HOME_DIR/modloader/"
 for f in "$HOME_DIR/modloader/"*.gd; do          # scripts only an older version had
   [ -f "$ROOT/modloader/$(basename "$f")" ] || rm -f "$f"
 done

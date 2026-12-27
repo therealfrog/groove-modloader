@@ -80,6 +80,12 @@ in that folder, as on Windows.
 - Under **INSTALLED MODS**, switch mods on and off and see any problems a mod has.
 - **Open mods folder** shows where mods go. Drop a mod's **.zip** in, press **Reload**.
 
+### Competitions
+
+A mod's gas makes 200 watts at most; a mod that asks for more does not load. Groove has no competitions yet,
+but the Mods panel already shows if you could enter one: not with a controls mod switched on, and not with a
+changed mod loader. The rules, and the check for the game: [docs/COMPETITIONS.md](docs/COMPETITIONS.md).
+
 ## Uninstall
 
 On Windows, open **Settings > Apps**, find **Groove Mod Loader** and choose Uninstall (or run the

@@ -9,7 +9,7 @@ extends Node
 ## A mod's controls, like the Steering Wheel mod's, can ride the bike (controls.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.6.1"
+const VERSION := "1.7.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -34,6 +34,7 @@ var _models := {}                ## model path -> PackedScene, so a ride reloads
 var _log_file: FileAccess
 var _Manifest: GDScript
 var _Controller: GDScript
+var _Competition: GDScript
 var _loading: Node               ## the loading screen (loading_screen.gd)
 
 
@@ -48,6 +49,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_Manifest = load(here.path_join("manifest.gd"))
 	_Controller = load(here.path_join("bike_controller.gd"))
+	_Competition = load(here.path_join("competition.gd"))
 	log_line("Groove Mod Loader %s (Godot %s on %s); mods in %s" % [VERSION, Engine.get_version_info().string, OS.get_name(), mods_dir])
 	controls = load(here.path_join("controls.gd")).new()
 	controls.name = "Controls"
@@ -63,6 +65,14 @@ func _ready() -> void:
 	_loading.loader = self
 	add_child(_loading)
 	_sync_boot_splash()
+	for why in competition_reasons():
+		log_line("Not for competitions: %s" % why)
+
+
+## Why a ride with these mods may not count in a competition; empty when it may.
+## The game checks the loader's files before it believes this: docs/COMPETITIONS.md.
+func competition_reasons() -> PackedStringArray:
+	return _Competition.reasons(self)
 
 
 ## The picture shown while the game opens. Godot reads it from override.cfg
