@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "",
   "description": "",
-  "loader_version": ">=1.6.1",
+  "loader_version": ">=1.6.0",
 
   "bike": {
     "kind": "mount",

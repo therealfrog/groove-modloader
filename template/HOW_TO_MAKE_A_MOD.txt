@@ -21,7 +21,7 @@ The boring settings are already filled in. The parts only YOU can know (the
 mod's name, your name) are left EMPTY, like this:   "name": ""
 You type between the quotes:   "name": "Dragon"
 
-You need the Groove Mod Loader in your game first (1.6.1 or newer).
+You need the Groove Mod Loader in your game first (1.6.0 or newer).
 
 
 WHAT IS IN THIS FOLDER

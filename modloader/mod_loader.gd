@@ -9,7 +9,7 @@ extends Node
 ## A mod's controls, like the Steering Wheel mod's, can ride the bike (controls.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.7.0"
+const VERSION := "1.6.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -474,7 +474,7 @@ func _load_settings() -> void:
 	selected = str(cfg.get_value("mods", "bike", ""))
 	splash = str(cfg.get_value("mods", "splash", AUTO))
 	controls.picked = str(cfg.get_value("controls", "picked", ""))
-	if controls.picked == "wheel":       # (its name in 1.6.0, before it was a mod)
+	if controls.picked == "wheel":       # (its name before it was a mod)
 		controls.picked = "therealfrog.steering-wheel/controls"
 	var saved = cfg.get_value("controls", "wheel", {})
 	controls.wheel = saved if typeof(saved) == TYPE_DICTIONARY else {}

@@ -1,26 +1,18 @@
 # Changelog
 
-## 1.7.0 (2026-12-26)
+## 1.6.0 (2026-12-27)
+Takes the place of the first 1.6.0 and of 1.6.1, which let a mod's gas make up to 1500 watts.
+- Drive the bike with a **steering wheel with gas and brake pedals**. It is a mod, **Steering Wheel**,
+  in the mods folder like any other: switch it off or delete it as you like. Pick it in the Mods panel
+  under *Ride with*; setting it up works out any make of wheel by asking you to turn and press.
+- Mods can add other devices (a keyboard, a gamepad...) with `"controls"` in settings.json. With a
+  smart trainer connected you pedal, and the device steers and brakes.
 - **200 watts is the most a mod's gas can make.** A mod with a higher `"max_watts"` does not load, and
-  the Mods panel says why. The Steering Wheel mod went from 400 to 200.
+  the Mods panel says why.
 - **Ready for competitions.** The Mods panel shows whether you could enter one: not while a mod with
   `"controls"` is on, and not when the loader's files have been changed. For the game there is a check
   that does not trust the loader: [docs/COMPETITIONS.md](docs/COMPETITIONS.md).
-
-## 1.6.1 (2026-12-26)
-- The steering wheel is its own mod now, **Steering Wheel**, in the mods folder like any other: switch
-  it off or delete it as you like. The built-in keyboard and gamepad are gone, and so is the One-Hand
-  Keys example; mods can still add both with `"controls"`.
-- New `"setup": true` for mods whose player should set the device up by turning and pressing.
-- Let go of the gas and the bike still coasts, but not as far.
-- Pausing with a wheel rolls the bike to a stop instead of freezing it.
-
-## 1.6.0 (2026-12-26)
-- Drive the bike with a **keyboard**, a **steering wheel with gas and brake pedals**, or a
-  **gamepad**: Mods panel, *Ride with*. Steering moves the bike across the trail, the gas gives the
-  watts, the brake brakes. With a smart trainer connected you pedal, and they steer and brake.
-- **Set up wheel** works out any make of wheel and pedals by asking you to turn and press them.
-- Mods can add other devices with `"controls"` in settings.json. New example mod: One-Hand Keys.
+- Let go of the gas and the bike coasts a little; pause and it rolls to a stop.
 - Works on servers. Riders with the mod loader see each other steer; others see a normal rider, and
   the server needs no change.
 

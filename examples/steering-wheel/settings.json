@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "author": "TheRealFrog",
   "description": "Drive the bike with a steering wheel, with gas and brake pedals if you have them.",
-  "loader_version": ">=1.6.1",
+  "loader_version": ">=1.6.0",
   "controls": {
     "name": "Steering wheel",
     "setup": true,

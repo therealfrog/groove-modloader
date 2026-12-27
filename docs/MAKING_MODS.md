@@ -60,7 +60,7 @@ Speeds are in km/h. Angles are in degrees.
   "version": "1.0.0",
   "author": "Your name",
   "description": "One or two sentences for the Mods panel.",
-  "loader_version": ">=1.6.1",
+  "loader_version": ">=1.6.0",
   "bike": { ...something to ride, see below... },
   "person": { ...someone to be, see below... },
   "controls": { ...another way to drive, see below... }
