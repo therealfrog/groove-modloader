@@ -272,6 +272,7 @@ How they behave:
   gas also starts the clock. It is no exercise, so do not share those rides as workouts.
 - **With a smart trainer connected** you pedal; the controls only steer and brake.
 - The handlebars, front wheel and hands of the game's own bikes turn with the steering. A mod's bike does not.
+- How far the steering is turned is how far over the bike rides: half way right stays half way right, and straight is the middle. It glides there.
 - Steering moves the bike across the trail, about 1.2 m to either side (less on a narrow mountain
   path). The trail's own bends are followed by themselves.
 - While a mod with `controls` is switched on, the rider cannot take part in competitions

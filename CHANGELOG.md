@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.1 (2026-12-27)
+- **Calmer steering.** How far you turn the wheel is now how far over you ride: hold it still and you
+  stay there, let it go straight and you glide back to the middle. Before, a turned wheel kept
+  pushing you to the edge until you steered back.
+- Ready for a Groove that shows other riders' steering by itself, also to players without this mod
+  loader: there the mod loader only turns their handlebars.
+
 ## 1.7.0 (2026-12-27)
 - **The handlebars turn when you steer**, with the fork, the front wheel and the rider's hands. On a
   server, riders with this mod loader see it on each other's bikes too. For the game's own bikes;

@@ -18,6 +18,8 @@ const ANALOG := ["steer_left", "steer_right", "gas", "brake"]
 const PRESSED := ["pause", "skip"]
 const REACH := 1.2               ## metres either side of the trail's middle that can be ridden
 const REACH_NARROW := 0.45       ## on a real mountain path
+const GLIDE := 1.4               ## m/s across the trail, at most
+const SETTLE := 1.6              ## how eagerly the bike makes for where the wheel points, per second
 const BRAKING := 6.0             ## m/s² with the brake all the way in
 const COASTING := 1.2            ## and with the gas let go, on top of the game's own slowing: it rolls on, not for ages
 const STOPPING := 2.0            ## and paused, on a Groove that would ride on
@@ -244,6 +246,9 @@ func _show_others(scene: Node, delta: float) -> void:
 		var last = track.get("_last")
 		var to: float = _Share.find(last.distance) if last is Dictionary and last.has("distance") else NAN
 		var at: float = lerpf(_theirs.get(id, 0.0), 0.0 if is_nan(to) else to, 1.0 - exp(-6.0 * delta))
+		var shown: bool = "aside" in track      # a Groove that moves those who steer itself: only the bars are left to do
+		if shown:
+			at = track.aside
 		var r: Node3D = others._shown[id].rider
 		# Which way their bars point is not sent, but a rider moves across the trail as they steer.
 		var across: float = (at - _theirs.get(id, at)) / maxf(delta, 0.001)
@@ -254,7 +259,7 @@ func _show_others(scene: Node, delta: float) -> void:
 			continue
 		if r.global_position.distance_to(scene.rider.global_position) < BARS_SEEN and (absf(_their_steer[id]) > 0.02 or _bars.has(r)):
 			_turn_bars(r, _their_steer[id], track.speed, delta)
-		if absf(at) < 0.01:
+		if shown or absf(at) < 0.01:
 			continue
 		var was := r.global_position
 		var pos := was + (r.global_basis.z * Vector3(1.0, 0.0, 1.0)).normalized().cross(Vector3.UP) * at
@@ -316,17 +321,17 @@ func _move(delta: float) -> void:
 		elif gas < 0.02 and (scene.physics.grade_effect == 0.0 or scene.current_grade() > -1.0):
 			speed = maxf(speed - COASTING * delta, 0.0)      # (a real hill still rolls you down)
 		scene.physics.speed = speed
-	# Turned bars move the bike across the trail, faster the faster it goes.
-	_drift = lerpf(_drift, steer * minf(speed * 0.45, 2.4), 1.0 - exp(-8.0 * delta))
 	var others: Object = scene.get("others")
 	var group_ride: bool = others != null and others.get_script() != _Lane
 	# (The game's "aside" counts to the left, and in a group ride it works it out anew each frame.)
 	var lane: float = -others.aside if group_ride else 0.0
 	var reach := REACH_NARROW if trail.get("fine") == true else REACH
-	var to := clampf(aside + _drift * delta, -reach - lane, reach - lane)
-	if absf(to - aside) < absf(_drift * delta) * 0.5:
-		_drift = 0.0                    # at the edge
-	aside = to
+	# How far the wheel is turned is how far over to ride: held still it stays there, straight is back
+	# in the lane. The bike glides over, no faster than its speed allows, and settles without swinging past.
+	var goal := steer * (reach - lane if steer > 0.0 else reach + lane)
+	var fastest := minf(speed * 0.35, GLIDE)
+	_drift = lerpf(_drift, clampf((goal - aside) * SETTLE, -fastest, fastest), 1.0 - exp(-6.0 * delta))
+	aside = clampf(aside + _drift * delta, -reach - lane, reach - lane)
 	var ahead: Vector3 = trail.heading_at(scene.distance)
 	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
 	if others != null:
@@ -342,7 +347,8 @@ func _move(delta: float) -> void:
 	rider.rotation.y -= turn
 	rider.lean += turn * 0.6
 	if rider.visible:                    # (in first person nobody sees them)
-		_turn_bars(rider, steer, speed, delta)
+		# Rolling, the bars turn as the bike moves over, and are straight again once it is there.
+		_turn_bars(rider, lerpf(steer, clampf(_drift / GLIDE, -1.0, 1.0), smoothstep(0.3, 1.5, speed)), speed, delta)
 	if scene.get("fpv") == true:
 		scene.camera.global_rotate(Vector3.UP, -turn * 0.5)
 
