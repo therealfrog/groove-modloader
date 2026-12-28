@@ -49,6 +49,8 @@ Mac and Linux:
 
 Three example mods come with it: the Horse, the Night Ride splash screens and the Robot (which needs a Groove with a Character screen). The installer asks whether to add them. Run a newer installer at any time: it replaces older versions of the loader and of these mods by itself.
 
+**Updating:** from 1.8.0 on, the mod loader looks for a newer version when Groove starts. When there is one, open **Mods** and press **Update now**, then **Restart Groove**. You can switch the looking off in the same place.
+
 ### On a Mac
 
 - The loader and your mods live in `~/Library/Application Support/GrooveModLoader`

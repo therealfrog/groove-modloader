@@ -38,6 +38,7 @@ func _ready() -> void:
 	loader.mods_changed.connect(_refresh)
 	loader.selection_changed.connect(_refresh)
 	loader.controls.setup_changed.connect(_refresh)
+	loader.updater.changed.connect(_refresh)
 
 
 func _process(delta: float) -> void:
@@ -48,6 +49,8 @@ func _process(delta: float) -> void:
 	var home := _on_home_screen()
 	_button.visible = home and _panel == null
 	_button.text = "Mods" if loader.problems == 0 else "Mods  ·  %d problem%s" % [loader.problems, "" if loader.problems == 1 else "s"]
+	if loader.updater.state in ["available", "done"]:
+		_button.text += "  ·  update" if loader.updater.state == "available" else "  ·  restart to update"
 	# A mod that should load but cannot: say so as soon as the menu is up, once.
 	if home and _panel == null and loader.problems > 0 and not _told:
 		_told = true
@@ -141,6 +144,10 @@ func _refresh() -> void:
 	if loader.controls.setting_up():
 		_wheel_setup()
 		return
+	var u: Node = loader.updater
+	var news: bool = u.state in ["available", "getting", "done"] or (u.state == "failed" and u.latest != "")
+	if news:                         # something to do about it: first thing in the panel
+		_updates()
 	if loader.game_characters() != null:
 		# A newer Groove lists the mods' characters in its own Character screen.
 		if not loader.bikes.is_empty() or loader.mods.any(func(m): return not m.people.is_empty()):
@@ -182,6 +189,8 @@ func _refresh() -> void:
 	rows.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
 	for m in rows:
 		_mod_row(m)
+	if not news:
+		_updates()
 
 
 func _ride_with(ways: Array) -> void:
@@ -225,6 +234,40 @@ func _wheel_setup() -> void:
 
 
 ## A small heading, in the game's own section style when it has one.
+## The loader's own updates: what is known, and the one thing to do about it.
+func _updates() -> void:
+	var u: Node = loader.updater
+	_section("Updates")
+	var line := ""
+	var color := DIM
+	match u.state:
+		"checking": line = "Looking for a newer mod loader…"
+		"latest": line = "✓ Groove Mod Loader %s is the newest." % loader.VERSION; color = GREEN
+		"available": line = "Groove Mod Loader %s is out. You have %s." % [u.latest, loader.VERSION]; color = TEXT
+		"getting": line = "Getting Groove Mod Loader %s…" % u.latest; color = TEXT
+		"done": line = "✓ %s Restart Groove to use it." % u.message; color = GREEN
+		"failed": line = "✕ " + u.message; color = YELLOW
+		_: line = "Not looked yet."
+	_label(_body, line, 14, 500, color).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_body.add_child(row)
+	match u.state:
+		"available":
+			if u.can_install():
+				_make_button(row, "Update now", func() -> void: u.install(), "primary")
+			_make_button(row, "Download page", func() -> void: u.open_page())
+		"done":
+			_make_button(row, "Restart Groove", func() -> void: u.restart(), "primary")
+		"failed":
+			_make_button(row, "Try again", func() -> void: u.check())
+			_make_button(row, "Download page", func() -> void: u.open_page())
+		"latest", "idle":
+			_make_button(row, "Look now", func() -> void: u.check())
+	if u.state in ["latest", "idle", "failed", "available"]:
+		_make_button(row, "Check when Groove starts: %s" % ("on" if u.on else "off"), func() -> void: loader.set_update_look(not u.on))
+
+
 func _section(text: String) -> void:
 	if _style and _style.has_method("section_label"):
 		_style.section_label(_body, text, 12)

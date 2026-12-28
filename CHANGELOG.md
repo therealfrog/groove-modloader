@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0 (2026-12-27)
+- **Updates from inside the game.** When Groove starts, the mod loader asks GitHub whether a newer
+  version is out. If one is, the Mods button says so and the Mods panel has an **Update now** button:
+  it gets the new version, puts it in, and offers to restart Groove. Example mods you have installed
+  are renewed too; no mod is added, and other people's mods are never touched.
+- The update is taken from this project's releases page only, and is refused unless it matches the
+  sum GitHub lists for it and its own fingerprint. The files in use are put back if a copy fails.
+- Looking can be switched off in the Mods panel ("Check when Groove starts"). The only thing sent is
+  the question itself: no name, no id, nothing about your mods.
+- Versions before 1.8.0 cannot update themselves: run the 1.8.0 installer once.
+
 ## 1.7.1 (2026-12-27)
 - **Calmer steering.** How far you turn the wheel is now how far over you ride: hold it still and you
   stay there, let it go straight and you glide back to the middle. Before, a turned wheel kept

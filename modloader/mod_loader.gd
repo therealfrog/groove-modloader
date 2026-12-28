@@ -9,7 +9,7 @@ extends Node
 ## A mod's controls, like the Steering Wheel mod's, can ride the bike (controls.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.7.1"
+const VERSION := "1.8.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -26,6 +26,7 @@ var problems := 0                ## mods that were asked to load but have errors
 var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
 var mod_controls: Array = []     ## every working, enabled mod's controls: {key, name, about, max_watts, setup, inputs}
 var controls: Node               ## what rides the bike besides a trainer (controls.gd)
+var updater: Node                ## looks for a newer mod loader and puts it in (updater.gd)
 var splashes: Array = []         ## every working, enabled mod's splash screens: {key, name, opening, loading}
 var splash := AUTO               ## the chosen splash mod's id, "" for plain, or AUTO (never chosen: the first there is)
 const AUTO := "*"
@@ -54,9 +55,13 @@ func _ready() -> void:
 	controls = load(here.path_join("controls.gd")).new()
 	controls.name = "Controls"
 	controls.loader = self
+	updater = load(here.path_join("updater.gd")).new()
+	updater.name = "Updater"
+	updater.loader = self
 	_load_settings()
 	scan()
 	add_child(controls)
+	add_child(updater)
 	get_tree().node_added.connect(_on_node_added)
 	var menu: Node = load(here.path_join("mods_menu.gd")).new()
 	menu.loader = self
@@ -284,6 +289,13 @@ func select(key: String) -> void:
 	selection_changed.emit()
 
 
+## Look for a newer mod loader each time the game starts, or not.
+func set_update_look(on: bool) -> void:
+	updater.on = on
+	_save_settings()
+	selection_changed.emit()
+
+
 ## Pick what rides the bike: "" for the trainer (see controls.gd).
 func pick_controls(key: String) -> void:
 	controls.pick(key)
@@ -480,6 +492,7 @@ func _load_settings() -> void:
 	controls.wheel = saved if typeof(saved) == TYPE_DICTIONARY else {}
 	for id in cfg.get_value("mods", "disabled", []):
 		disabled[str(id)] = true
+	updater.on = bool(cfg.get_value("updates", "look", true))
 
 
 func _save_settings() -> void:
@@ -489,4 +502,5 @@ func _save_settings() -> void:
 	cfg.set_value("mods", "disabled", disabled.keys())
 	cfg.set_value("controls", "picked", controls.picked)
 	cfg.set_value("controls", "wheel", controls.wheel)
+	cfg.set_value("updates", "look", updater.on)
 	cfg.save(SETTINGS)
