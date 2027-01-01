@@ -166,6 +166,9 @@ func _refresh() -> void:
 	var ways: Array = loader.controls.choices()
 	if not ways.is_empty():
 		_ride_with(ways)
+	# Where the ride is shown: a mod's own script can move the view for a device that is plugged in.
+	if not loader.mod_displays.is_empty():
+		_show_on()
 	# Splash screens: the picture while the game opens and while a level loads.
 	if not loader.splashes.is_empty():
 		_section("Splash screens")
@@ -219,6 +222,23 @@ func _ride_with(ways: Array) -> void:
 		see.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		see.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(_body, "With a trainer connected you still pedal, and these only steer and brake. Without one, the gas is not real exercise, so please don't share those rides as workouts.", 13, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _show_on() -> void:
+	_section("Show on")
+	var now: String = loader.display.picked
+	_choice("The screen only", "The view the game gives", now == "", func() -> void: loader.pick_display(""))
+	for d: Dictionary in loader.mod_displays:
+		var key: String = d.key
+		var about: String = d.about
+		if now == key and loader.display.status() != "":
+			about = loader.display.status() if about == "" else "%s · %s" % [about, loader.display.status()]
+		_choice(d.name, about, now == key, func() -> void: loader.pick_display(key))
+	var plugged := PackedStringArray()
+	for id in Input.get_connected_joypads():
+		plugged.append(Input.get_joy_name(id))
+	_label(_body, "Plugged in: " + ", ".join(plugged) if not plugged.is_empty() else "Nothing is plugged in that Godot sees as a controller.", 13, 500, DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(_body, "These mods run code their maker wrote, which can do anything a program can. Pick one only from someone you trust. It starts on a ride, when its device is plugged in.", 13, 500, YELLOW).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## Setting up a wheel: one thing to do at a time; the panel moves on by itself when it is done.

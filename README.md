@@ -86,7 +86,7 @@ in that folder, as on Windows.
 ### Competitions
 
 A mod's gas makes 200 watts at most; a mod that asks for more does not load. Groove has no competitions yet,
-but the Mods panel already shows if you could enter one: not with a controls mod switched on, and not with a
+but the Mods panel already shows if you could enter one: not with a controls mod or a display mod switched on, and not with a
 changed mod loader. The rules, and the check for the game: [docs/COMPETITIONS.md](docs/COMPETITIONS.md).
 
 ## Uninstall

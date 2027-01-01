@@ -1,0 +1,39 @@
+DISPLAY DEVICES (the hard one: you write code)
+----------------------------------------------
+
+This folder is for a script that turns the view for a device that says where
+you are looking, like a head tracker. Turn your head, and the view turns.
+
+Leave the folder empty if your mod does not need this.
+
+1. Make a text file in this folder called look.gd with this in it:
+
+extends RefCounted
+
+func frame(view, delta: float) -> void:
+	var right: float = view.axis(0) * 90.0
+	var up: float = -view.axis(1) * 60.0
+	view.look(right, up)
+
+   (The lines under "func" start with a TAB, not spaces.)
+
+2. In settings.json, add this part, with part of your device's name:
+
+  "display": {
+    "name": "My head tracker",
+    "device": "TrackIR"
+  },
+
+   The Mods panel shows the names of what is plugged in, under "Show on".
+
+3. Zip the mod, drop it in the mods folder, press Reload, and pick it under
+   "Show on". It runs during a ride, while the device is plugged in.
+
+The mod loader calls frame() every frame. view.axis(0) is the device's first
+axis, from -1 to 1. view.look(right, up) turns the view by that many degrees.
+
+Everything else "view" can do, and the other functions you can write
+(plugged_in, start, stop), is in docs/MAKING_MODS.md on the mod loader's GitHub
+page, under "Display devices".
+
+A ride with a display mod switched on never counts in a competition.

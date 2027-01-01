@@ -301,6 +301,101 @@ How they behave:
   each other steer; everyone else sees a normal rider in the lane. The server needs nothing: the
   steering travels in the last digits of the distance, which changes it by 4 mm at most.
 
+## Display devices (you write code)
+
+This part is different from all the others: **you write a script**. It is for a device that says
+where the player is looking, like a head tracker, so that turning your head turns the view.
+The mod loader calls your script every frame of a ride while the device is plugged in, and your
+script moves the camera. There is no example mod for this one: the starting point is below.
+
+You need to know a little [GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_basics.html),
+the language Groove is written in.
+
+Put your script in the mod's `display` folder (any name ending in `.gd`), and tell the loader which
+device it is for:
+
+```json
+"display": {
+  "name": "My head tracker",
+  "about": "Turn your head to look around",
+  "device": "TrackIR"
+}
+```
+
+| Setting | What it does |
+|---|---|
+| `device` | Part of the device's name, as the Mods panel shows it after "Plugged in:". Your script only runs while a device with that in its name is plugged in. Capitals do not matter. |
+| `script` | Which script, like `"display/look.gd"`. Without it: the first `.gd` in the `display` folder. |
+| `name`, `about` | What the Mods panel shows. Without them: the mod's own name and description. |
+
+You need `device`, or a `plugged_in` function in your script (below). With neither, the mod does not load.
+
+### The script
+
+```gdscript
+extends RefCounted
+
+# Every frame of a ride, while the device is plugged in. The game has just put the camera
+# where it wants it; now you say where the player is looking.
+func frame(view, delta: float) -> void:
+	var right: float = view.axis(0) * 90.0      # the device's first axis: -1..1 becomes 90 degrees left..right
+	var up: float = -view.axis(1) * 60.0
+	view.look(right, up)
+```
+
+That is a whole working script. `frame` is the only function you must have. These are optional:
+
+| Function | When it is called |
+|---|---|
+| `plugged_in(view) -> bool` | About once a second, to ask "is your device there?". Answer `true` or `false`. Write it when the device is not a game controller (one that talks over the network, say). Without it, the loader looks for `device` by name. |
+| `start(view)` | A ride begins with the device plugged in, or it is plugged in during a ride. |
+| `frame(view, delta)` | Every frame after that. `delta` is the seconds since the last frame. |
+| `stop(view)` | The ride ends, or the device is pulled out. The game's own view comes back by itself. |
+
+What you do in `frame` lasts one frame, because the game places the camera again every frame. So
+say where the player is looking every frame, and never add to last frame's answer.
+
+### What `view` gives you
+
+| | |
+|---|---|
+| `view.look(right, up, tilt)` | Turn the view: degrees to the right, up, and tilted. `look(0, 0)` is straight ahead. |
+| `view.move(right, up, back)` | Move the eye, in metres. |
+| `view.zoom(degrees)` | How wide the view is (the game's own is about 56). |
+| `view.axis(n)` | Axis `n` of your device, from -1 to 1. |
+| `view.button(n)` | Is button `n` of your device held down? |
+| `view.devices()` | The names of everything plugged in that Godot sees as a controller. |
+| `view.find_device("text")` | The number Godot gave that device, or -1 when it is not plugged in. |
+| `view.first_person()` | `true` when looking through the rider's eyes. |
+| `view.speed()` | How fast the bike goes, in metres a second. |
+| `view.say("text")` | Write a line in the mod loader's log. |
+| `view.camera` | The game's `Camera3D` itself, for anything the helpers above do not do. |
+| `view.viewport`, `view.scene`, `view.rider` | What the camera draws into, the ride's world, and the rider. |
+| `view.folder` | Your mod's folder, to load your other files from. |
+
+`axis` and `button` read the device named in `"device"`; give a name as a second thing
+(`view.axis(0, "pedals")`) to read another one.
+
+Your script can be a `RefCounted`, or a `Node` if it wants its own `_process` or `_input`.
+It is a real program: it can open a network port to listen to a tracker, or switch the viewport
+to something else entirely.
+
+### Good to know
+
+- **The device must show up in Godot.** Many head trackers do not by themselves. The free program
+  [opentrack](https://github.com/opentrack/opentrack) can pass a tracker, a phone or a webcam on as a
+  joystick, which Godot does see.
+- **VR headsets**: Groove is not built for them, and nobody has tried one with this. A script
+  has the camera and the viewport in its hands, so it is the place to try from.
+- **The player has to say yes.** A display mod runs only once it is picked under *Show on* in the
+  Mods panel, which warns that it is code. If the script changes later (a new version of the
+  mod), it has to be picked again.
+- **A mistake in the script** shows under *Show on* as "Not working". The line it is on is in the
+  game's own log (start Groove from a terminal to see it).
+- **No competitions.** A ride with a display mod switched on never counts in one, picked or not,
+  because it brings code ([COMPETITIONS.md](COMPETITIONS.md)).
+- Other riders on a server do not see where you look.
+
 ## Making the model
 
 - Any `.glb` with the front along an axis you can turn with `rotation_degrees`.

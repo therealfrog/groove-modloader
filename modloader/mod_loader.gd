@@ -7,9 +7,10 @@ extends Node
 ## listed there with the game's bikes instead, and the game asks for them; riders
 ## who do not have the mod see the game's bike.
 ## A mod's controls, like the Steering Wheel mod's, can ride the bike (controls.gd).
+## A mod's display script can move the view for a device that is plugged in (display.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.9.0"
+const VERSION := "1.10.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -26,6 +27,8 @@ var problems := 0                ## mods that were asked to load but have errors
 var selected := ""               ## "mod_id/bike_id", or "" for the game's own bike
 var mod_controls: Array = []     ## every working, enabled mod's controls: {key, name, about, max_watts, setup, inputs}
 var controls: Node               ## what rides the bike besides a trainer (controls.gd)
+var mod_displays: Array = []     ## every working, enabled mod's display: {key, name, about, script, device, sum, folder}
+var display: Node                ## runs the picked one's script while its device is plugged in (display.gd)
 var updater: Node                ## looks for a newer mod loader and puts it in (updater.gd)
 var splashes: Array = []         ## every working, enabled mod's splash screens: {key, name, opening, loading}
 var splash := AUTO               ## the chosen splash mod's id, "" for plain, or AUTO (never chosen: the first there is)
@@ -55,12 +58,16 @@ func _ready() -> void:
 	controls = load(here.path_join("controls.gd")).new()
 	controls.name = "Controls"
 	controls.loader = self
+	display = load(here.path_join("display.gd")).new()
+	display.name = "Display"
+	display.loader = self
 	updater = load(here.path_join("updater.gd")).new()
 	updater.name = "Updater"
 	updater.loader = self
 	_load_settings()
 	scan()
 	add_child(controls)
+	add_child(display)
 	add_child(updater)
 	get_tree().node_added.connect(_on_node_added)
 	var menu: Node = load(here.path_join("mods_menu.gd")).new()
@@ -170,6 +177,7 @@ func scan() -> void:
 	bikes.clear()
 	splashes.clear()
 	mod_controls.clear()
+	mod_displays.clear()
 	_models.clear()
 	DirAccess.make_dir_recursive_absolute(mods_dir)
 	var found := []   # [zip name, unpacked folder with settings.json]; every mod is one .zip
@@ -183,7 +191,7 @@ func scan() -> void:
 		var mod: Dictionary
 		if entry[1] == "":
 			mod = {"dir": "", "id": "zip:" + d, "name": d.get_basename(), "version": "?", "author": "?", "description": "",
-				"bikes": [], "people": [], "controls": {}, "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
+				"bikes": [], "people": [], "controls": {}, "display": {}, "warnings": [], "errors": ["This zip could not be opened, or has no settings.json inside."]}
 		else:
 			mod = _Manifest.read(entry[1], VERSION)
 		mod.source = d
@@ -208,6 +216,8 @@ func scan() -> void:
 			has.append("splash screens")
 		if not mod.controls.is_empty():
 			has.append("controls")
+		if not mod.display.is_empty():
+			has.append("a display script")
 		log_line("Found %s %s by %s (%s)%s" % [mod.name, mod.version, mod.author, ", ".join(has),
 			" - its load.txt says load = no" if mod.get("hold", false) else ("" if mod.enabled else " - switched off")])
 		if mod.enabled and not mod.get("hold", false) and not mod.splash.is_empty():
@@ -215,6 +225,8 @@ func scan() -> void:
 		if mod.enabled and not mod.get("hold", false):
 			if not mod.controls.is_empty():
 				mod_controls.append(mod.controls)
+			if not mod.display.is_empty():
+				mod_displays.append(mod.display)
 			bikes.append_array(mod.bikes)
 			problems += _register_people(mod)
 	if selected != "" and get_bike(selected).is_empty():
@@ -223,6 +235,7 @@ func scan() -> void:
 	if controls.picked != "" and controls.inputs().is_empty():
 		log_line("The chosen controls %s are gone; back to the trainer." % controls.picked)
 		controls.picked = ""
+	display.refresh()
 	_register_with_game()
 	mods_changed.emit()
 	if _loading:
@@ -299,6 +312,13 @@ func set_update_look(on: bool) -> void:
 ## Pick what rides the bike: "" for the trainer (see controls.gd).
 func pick_controls(key: String) -> void:
 	controls.pick(key)
+	_save_settings()
+	selection_changed.emit()
+
+
+## Pick the mod whose display script moves the view: "" for none (see display.gd).
+func pick_display(key: String) -> void:
+	display.pick(key)
 	_save_settings()
 	selection_changed.emit()
 
@@ -492,6 +512,8 @@ func _load_settings() -> void:
 	controls.wheel = saved if typeof(saved) == TYPE_DICTIONARY else {}
 	for id in cfg.get_value("mods", "disabled", []):
 		disabled[str(id)] = true
+	display.picked = str(cfg.get_value("display", "picked", ""))
+	display.allowed = str(cfg.get_value("display", "allowed", ""))
 	updater.on = bool(cfg.get_value("updates", "look", true))
 
 
@@ -502,5 +524,7 @@ func _save_settings() -> void:
 	cfg.set_value("mods", "disabled", disabled.keys())
 	cfg.set_value("controls", "picked", controls.picked)
 	cfg.set_value("controls", "wheel", controls.wheel)
+	cfg.set_value("display", "picked", display.picked)
+	cfg.set_value("display", "allowed", display.allowed)
 	cfg.set_value("updates", "look", updater.on)
 	cfg.save(SETTINGS)

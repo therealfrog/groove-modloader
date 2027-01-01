@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0 (2027-01-01)
+- **Display devices, for mod makers who code.** A mod can bring a script in a `display` folder that
+  turns the view for a device that says where you are looking, like a head tracker. The mod loader
+  calls it every frame of a ride while the device is plugged in, and hands it the camera and the
+  device's axes and buttons (docs/MAKING_MODS.md, "Display devices"). No example mod comes with it.
+- The player picks it under **Show on** in the Mods panel, which warns that it is code. A script
+  that changes later has to be picked again. Pull the device out and the game's own view is back.
+- A display mod that is switched on keeps a ride out of competitions, like a controls mod does.
+
 ## 1.9.0 (2027-01-01)
 - **Cars.** A mod can now add a car to drive, with `"kind": "car"` (or a `car/` folder). Its
   wheels spin as you ride, but the rider sits up and steers instead of pedalling. Groove finds

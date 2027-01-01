@@ -1,6 +1,6 @@
 extends RefCounted
 ## May a ride with these mods count in a competition? Not while a mod is on that
-## rides the bike with something else than a trainer, and not when the loader's
+## rides the bike with something else than a trainer or brings code of its own, and not when the loader's
 ## files are not the released ones, this one included.
 ##
 ## Someone who changes the loader can change this answer too, so a game must not
@@ -19,6 +19,8 @@ static func reasons(loader: Node) -> PackedStringArray:
 	for m: Dictionary in loader.mods:
 		if m.enabled and not m.get("hold", false) and m.errors.is_empty() and not m.controls.is_empty():
 			out.append("%s is on. It can ride the bike without a trainer." % m.name)
+		if m.enabled and not m.get("hold", false) and m.errors.is_empty() and not m.get("display", {}).is_empty():
+			out.append("%s is on. It brings code of its own." % m.name)
 	return out
 
 

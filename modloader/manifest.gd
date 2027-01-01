@@ -59,7 +59,7 @@ static func settings_path(dir: String) -> String:
 ## Parse <dir>/settings.json. Returns a mod Dictionary; check its "errors".
 static func read(dir: String, loader_version: String) -> Dictionary:
 	var mod := {"dir": dir, "id": dir.get_file(), "name": dir.get_file(), "version": "?", "author": "?",
-		"description": "", "bikes": [], "people": [], "controls": {}, "splash": {}, "errors": [], "warnings": [], "hold": false}
+		"description": "", "bikes": [], "people": [], "controls": {}, "display": {}, "splash": {}, "errors": [], "warnings": [], "hold": false}
 	mod.hold = load_switch(dir, mod) == "no"
 	var path := settings_path(dir)
 	if path == "":
@@ -96,6 +96,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 	# A mod can bring characters (things to ride), splash screens, or both.
 	mod.splash = _splash(d.get("splashscreens", null), mod)
 	mod.controls = _controls(d.get("controls", {}), mod)
+	mod.display = _display(d.get("display", null), mod)
 	var bikes = d.get("characters", d.get("bikes", []))
 	if typeof(bikes) != TYPE_ARRAY:
 		mod.errors.append("\"characters\" must be a [ ... ] list.")
@@ -105,8 +106,8 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		var one := _section(d.get(part, {}), part, mod)
 		if not one.is_empty():
 			bikes.append(one)
-	if bikes.is_empty() and mod.splash.is_empty() and mod.controls.is_empty() and mod.errors.is_empty():
-		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike, car or person folder, opening and loading pictures in the splashscreens folder, or fill in \"controls\" in settings.json.")
+	if bikes.is_empty() and mod.splash.is_empty() and mod.controls.is_empty() and mod.display.is_empty() and mod.errors.is_empty():
+		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike, car or person folder, opening and loading pictures in the splashscreens folder, fill in \"controls\" in settings.json, or put a script in the display folder.")
 		return mod
 	var seen := {}
 	for i in bikes.size():
@@ -341,6 +342,52 @@ static func _controls(src, mod: Dictionary) -> Dictionary:
 
 ## "key W", "button 5", "axis 2" (0 let go, 1 all the way) or "axis 2 from 1 to -1".
 ## {} when it is none of these.
+## A mod's "display": a script of the mod's own that moves the view for a device
+## that is plugged in, like a head tracker (display.gd). {key, name, about, script,
+## device, sum, folder, mod_id}, or {} when the mod has none. The script is the
+## first .gd in the mod's display folder, unless "script" names another.
+const DISPLAY_KEYS := ["name", "about", "script", "device"]
+
+static func _display(src, mod: Dictionary) -> Dictionary:
+	var found := PackedStringArray()
+	for f in _files_in(mod.dir.path_join("display")):
+		if f.get_extension().to_lower() == "gd":
+			found.append(f)
+	found.sort()
+	if src == null:
+		if found.is_empty():
+			return {}
+		src = {}
+	if typeof(src) != TYPE_DICTIONARY:
+		mod.errors.append("\"display\" must be a { ... } part.")
+		return {}
+	for key in src:
+		if not key in DISPLAY_KEYS:
+			mod.warnings.append("display: \"%s\" is not a setting; there are %s." % [key, ", ".join(DISPLAY_KEYS)])
+	var script := str(src.get("script", "")).strip_edges().replace("\\", "/")
+	if script == "":
+		if found.is_empty():
+			mod.errors.append("display: there is no script. Put your .gd file in the mod's display folder.")
+			return {}
+		script = "display/" + found[0]
+	if script.contains("..") or script.begins_with("/") or script.contains(":") or script.get_extension().to_lower() != "gd":
+		mod.errors.append("display: \"script\" must be a .gd file inside the mod, like \"display/look.gd\".")
+		return {}
+	var path: String = mod.dir.path_join(script)
+	if not FileAccess.file_exists(path):
+		mod.errors.append("display: the script %s is not in the mod." % script)
+		return {}
+	var text := FileAccess.get_file_as_string(path)
+	if not text.contains("func frame("):
+		mod.errors.append("display: %s needs a func frame(view, delta). That is where it moves the view." % script)
+	var device := str(src.get("device", "")).strip_edges()
+	if device == "" and not text.contains("func plugged_in("):
+		mod.errors.append("display: say which device it is for. Write part of its name as \"device\" in settings.json, or give %s a func plugged_in(view) that answers true or false." % script)
+	var called := str(src.get("name", "")).strip_edges()
+	return {"key": mod.id + "/display", "name": called if called != "" else mod.name, "about": str(src.get("about", mod.description)),
+		"script": path, "device": device, "sum": text.sha256_text(), "folder": mod.dir, "mod_id": mod.id}
+
+
 static func _input(text: String, device: String) -> Dictionary:
 	var words := text.strip_edges().split(" ", false)
 	if words.size() < 2:

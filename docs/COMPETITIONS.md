@@ -5,6 +5,8 @@ Groove has no competitions yet. These are the rules for when it does, and the mo
 - **Mods that only change how things look are fine**: characters, things to ride, splash screens.
 - **A mod with `"controls"` keeps you out while it is switched on**, even when you are not using it. Switch
   it off in the Mods panel to take part.
+- **A mod with a `display` script keeps you out while it is switched on**, picked or not: it brings
+  code of its own, and nobody can check what that code does.
 - **A changed mod loader keeps you out**, whichever file was changed, added or removed, the one that
   does this check included. Installing the released one again fixes it.
 - **What cannot be checked does not count.**
