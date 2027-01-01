@@ -1,0 +1,7 @@
+Red Racer mod for Groove, by TheRealFrog.
+
+car/car.glb: made for this mod from plain shapes (a body and four wheels),
+with help from Claude. Use it for anything you like (CC0).
+
+It shows off the "car" kind: the wheels spin as you ride, and the rider
+sits and steers instead of pedalling.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0 (2027-01-01)
+- **Cars.** A mod can now add a car to drive, with `"kind": "car"` (or a `car/` folder). Its
+  wheels spin as you ride, but the rider sits up and steers instead of pedalling. Groove finds
+  the wheels by name (any node with "wheel", "tyre" or "tire", but not a steering wheel) when
+  they are not listed, and the rider starts upright with no lean. A steering-wheel controls
+  mod drives a car just as it drives a bike, and on a server others see a car the same way they
+  see any mod ride.
+- New example mod: **Red Racer**, a little open-top car.
+
 ## 1.8.0 (2026-12-27)
 - **Updates from inside the game.** When Groove starts, the mod loader asks GitHub whether a newer
   version is out. If one is, the Mods button says so and the Mods panel has an **Update now** button:

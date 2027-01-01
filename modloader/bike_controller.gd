@@ -70,6 +70,33 @@ func setup(p_loader: Node, p_rider: Node3D, p_bike: Dictionary, p_model: Node3D)
 			_wheels.append(w)
 		else:
 			loader.log_line("  %s: wheel node \"%s\" not found in the model." % [bike.name, n])
+	# A car whose wheels were not listed: find them by name (any node called
+	# "wheel", "tyre" or "tire"), keeping only the out-most of nested matches.
+	if _wheels.is_empty() and bike.wheels.is_empty() and str(bike.get("kind", "")) == "car":
+		var hits := {}
+		for n in model.find_children("*", "Node3D", true, false):
+			var nm := String(n.name).to_lower()
+			if nm.contains("steer"):
+				continue   # a steering wheel is held, not rolled
+			if nm.contains("wheel") or nm.contains("tyre") or nm.contains("tire"):
+				hits[n] = true
+		for n in hits:
+			var anc: Node = (n as Node).get_parent()
+			var nested := false
+			while anc:
+				if hits.has(anc):
+					nested = true
+					break
+				anc = anc.get_parent()
+			if not nested:
+				_wheels.append(n)
+		if _wheels.is_empty():
+			loader.log_line("  %s: no wheels found to spin. Name them in \"wheels\": { \"nodes\": [\"...\"] }." % bike.name)
+		else:
+			loader.log_line("  %s: wheels found by themselves: %s" % [bike.name, ", ".join(_wheels.map(func(w): return String(w.name)))])
+	# A car has no bike headlight unless the mod places one (no floating lamp at night).
+	if str(bike.get("kind", "")) == "car" and bike.light == null and rider.get("_headlight") is Node3D:
+		(rider.get("_headlight") as Node3D).visible = false
 	if r.pedalling:
 		rider.set("_bb", r.crank_center)
 	rider.set("_bar_at", (r.hand_left + r.hand_right) * 0.5)

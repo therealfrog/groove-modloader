@@ -1,9 +1,11 @@
-Want to add something to RIDE: a horse, a dragon, a different bike? Put ONE
-.glb (or .gltf) model in this folder. The mod loader finds it by itself.
+Want to add something to RIDE: a horse, a dragon, a different bike, a car? Put
+ONE .glb (or .gltf) model in this folder. The mod loader finds it by itself.
+(A car can instead go in a folder called  car  beside this one.)
 
 - Keep it light: about 30,000 triangles and one colour picture of 1024 pixels.
 - An animal needs its walking / running animations inside the model file.
 - A bike needs two wheel parts called WheelFront and WheelRear so they can spin.
+- A car needs its wheel parts named with "wheel" in them so they can spin.
 - Prints or tyre marks on the ground go in the trails folder in here.
 
 No model here = your mod has nothing to ride. That is fine.
@@ -27,5 +29,24 @@ above "person", with this:
       "hand_right": [-0.27, 1.05, 0.47],
       "crank_center": [0, 0.34, 0],
       "game_cranks": true
+    }
+  },
+
+IS IT A CAR?
+Use "kind": "car". The wheels still spin, but the rider sits up and steers
+instead of pedalling. You do not have to list the wheels if their names have
+"wheel" in them. Replace the "bike" part with this (move the numbers to fit
+your model):
+
+  "bike": {
+    "kind": "car",
+    "scenes": "all",
+    "transform": { "scale": 1.0, "rotation_degrees": [0, 0, 0], "offset": [0, 0, 0] },
+    "rider": {
+      "seat": [0, 0.62, -0.30],
+      "hand_left": [0.12, 0.85, 0.34],
+      "hand_right": [-0.12, 0.85, 0.34],
+      "foot_left": [0.18, 0.46, 0.50],
+      "foot_right": [-0.18, 0.46, 0.50]
     }
   },

@@ -4,7 +4,7 @@ extends RefCounted
 ## so a broken mod never crashes the game. Units: metres, degrees and km/h.
 ## Rider space: +Z is forward, +Y is up, +X is the rider's left.
 
-const KINDS := ["bike", "mount", "person"]
+const KINDS := ["bike", "car", "mount", "person"]
 const SCENES := ["all", "not_snow", "snow"]
 const FILES := ["settings.json", "mod.json"]
 const PLACEMENTS := ["footfall", "distance"]
@@ -16,12 +16,12 @@ const PICTURES := ["png", "jpg", "jpeg", "webp"]
 const SPLASHES := ["opening", "loading"]
 const SPLASH_DIR := "splashscreens"
 ## The parts of a mod with a folder and a { ... } of their own in settings.json:
-## bike (something to ride) and person (someone to be). Both may be there;
-## one with no model in its folder is simply not used.
-const SECTIONS := ["bike", "person"]
+## bike (something to ride), car (something to drive) and person (someone to be).
+## Any of them may be there; one with no model in its folder is simply not used.
+const SECTIONS := ["bike", "car", "person"]
 const MODELS := ["glb", "gltf"]
 ## Where a trail picture is looked for when settings.json names none (the last two are older layouts).
-const TRAIL_DIRS := ["bike/trails", "characters/trails", "trails"]
+const TRAIL_DIRS := ["bike/trails", "car/trails", "characters/trails", "trails"]
 const YES := ["yes", "true", "on", "1"]
 const NO := ["no", "false", "off", "0"]
 
@@ -106,7 +106,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		if not one.is_empty():
 			bikes.append(one)
 	if bikes.is_empty() and mod.splash.is_empty() and mod.controls.is_empty() and mod.errors.is_empty():
-		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike or person folder, opening and loading pictures in the splashscreens folder, or fill in \"controls\" in settings.json.")
+		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike, car or person folder, opening and loading pictures in the splashscreens folder, or fill in \"controls\" in settings.json.")
 		return mod
 	var seen := {}
 	for i in bikes.size():
@@ -153,6 +153,8 @@ static func _section(src, part: String, mod: Dictionary) -> Dictionary:
 		out.name = mod.name
 	if part == "person":
 		out.kind = "person"
+	elif part == "car":
+		out.kind = "car"
 	return out
 
 
@@ -176,7 +178,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 		b.name = b.id
 	b.kind = str(src.get("kind", "bike"))
 	if b.kind not in KINDS:
-		mod.errors.append("%s: \"kind\" must be \"bike\" (wheels and pedals), \"mount\" (an animal or anything that walks) or \"person\" (someone who rides)." % where)
+		mod.errors.append("%s: \"kind\" must be \"bike\" (wheels and pedals), \"car\" (wheels, no pedals, sit and steer), \"mount\" (an animal or anything that walks) or \"person\" (someone who rides)." % where)
 		return {}
 	b.model = str(src.get("model", ""))
 	var model_path: String = mod.dir.path_join(b.model)
@@ -220,18 +222,22 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 		mod.errors.append("%s: \"rider\" must be a { ... } object." % where)
 		return {}
 	var rider := {}
+	var car: bool = b.kind == "car"
+	# A car rider sits upright, hands close together on a wheel, feet forward on the floor.
+	var d_hand: Array = [0.18, 1.0, 0.40] if car else [0.27, 1.05, 0.47]
+	var d_foot: Array = [0.16, 0.5, 0.42] if car else [0.3, 0.6, -0.05]
 	rider.visible = bool(r.get("visible", true))
 	rider.seat = _vec(r.get("seat", [0, 1.0, -0.14]), Vector3(0, 1.0, -0.14), mod, where + " rider.seat")
-	rider.lean = deg_to_rad(float(r.get("lean_degrees", 43.0)))
-	rider.hand_left = _vec(r.get("hand_left", [0.27, 1.05, 0.47]), Vector3(0.27, 1.05, 0.47), mod, where + " rider.hand_left")
-	rider.hand_right = _vec(r.get("hand_right", [-0.27, 1.05, 0.47]), Vector3(-0.27, 1.05, 0.47), mod, where + " rider.hand_right")
+	rider.lean = deg_to_rad(float(r.get("lean_degrees", 0.0 if car else 43.0)))
+	rider.hand_left = _vec(r.get("hand_left", d_hand), Vector3(d_hand[0], d_hand[1], d_hand[2]), mod, where + " rider.hand_left")
+	rider.hand_right = _vec(r.get("hand_right", [-d_hand[0], d_hand[1], d_hand[2]]), Vector3(-d_hand[0], d_hand[1], d_hand[2]), mod, where + " rider.hand_right")
 	rider.pedalling = bool(r.get("pedalling", b.kind == "bike"))
 	if rider.pedalling:
 		rider.crank_center = _vec(r.get("crank_center", [0, 0.34, 0]), Vector3(0, 0.34, 0), mod, where + " rider.crank_center")
 		rider.game_cranks = bool(r.get("game_cranks", true))
 	else:
-		rider.foot_left = _vec(r.get("foot_left", [0.3, 0.6, -0.05]), Vector3(0.3, 0.6, -0.05), mod, where + " rider.foot_left")
-		rider.foot_right = _vec(r.get("foot_right", [-0.3, 0.6, -0.05]), Vector3(-0.3, 0.6, -0.05), mod, where + " rider.foot_right")
+		rider.foot_left = _vec(r.get("foot_left", d_foot), Vector3(d_foot[0], d_foot[1], d_foot[2]), mod, where + " rider.foot_left")
+		rider.foot_right = _vec(r.get("foot_right", [-d_foot[0], d_foot[1], d_foot[2]]), Vector3(-d_foot[0], d_foot[1], d_foot[2]), mod, where + " rider.foot_right")
 	rider.follow_bone = str(r.get("follow_bone", ""))
 	rider.bounce = float(r.get("bounce", 0.0))
 	b.rider = rider

@@ -6,8 +6,8 @@ This folder IS your mod. A mod can have any of these four parts. The first
 three have their own folder:
 
   bike            something to RIDE instead of the bike: a horse, a dragon,
-                  a different bike. Its trails folder is for the prints it
-                  leaves on the ground.
+                  a different bike, a car. Its trails folder is for the
+                  prints it leaves on the ground.
   person          someone to BE: a robot, an alien, you.
   splashscreens   the pictures the game shows while it opens and while a
                   level loads.
@@ -116,8 +116,9 @@ can leave it alone or delete it.
 About the thing you ride (inside "bike"):
 
   "kind"          "mount" = anything that walks or runs (already filled in).
-                  "bike"  = wheels and pedals. For one of those, copy the
-                  text from the note in the  bike  folder.
+                  "bike"  = wheels and pedals. "car" = wheels, but you sit
+                  and steer. For a bike or a car, copy the text from the
+                  note in the  bike  folder.
   "scenes"        "all" = every map. "not_snow" = every map but the snow.
                   "snow" = only the snow.
   "transform"     CHECK. Makes the model the right size and direction.

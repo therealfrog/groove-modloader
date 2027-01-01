@@ -1,7 +1,8 @@
 # Groove Mod Loader
 
 Adds mods to [Groove](https://github.com/bobbymarko/groove), the indoor-cycling game.
-Mods add **people** (any rigged `.glb`, like a robot) and **characters** to ride: real bikes with wheels and pedals, or **mounts** like a horse
+Mods add **people** (any rigged `.glb`, like a robot) and **characters** to ride: real bikes with wheels and pedals,
+**cars** you sit in and steer, or **mounts** like a horse
 that walks when you ride slowly and gallops when you ride fast. They can leave their own
 **trail**: a picture stamped on the ground where each hoof lands, with dust from the hooves.
 Mods can also add **splash screens**: the picture the game opens with and the picture shown
@@ -47,7 +48,7 @@ Mac and Linux:
      otherwise in the terminal. It needs `zip`.
 3. Start Groove and press **MODS** in the bottom-left corner of the home screen.
 
-Three example mods come with it: the Horse, the Night Ride splash screens and the Robot (which needs a Groove with a Character screen). The installer asks whether to add them. Run a newer installer at any time: it replaces older versions of the loader and of these mods by itself.
+Four example mods come with it: the Horse, the Red Racer car, the Night Ride splash screens and the Robot (the Robot, like all mods' people, needs a Groove with a Character screen). The installer asks whether to add them. Run a newer installer at any time: it replaces older versions of the loader and of these mods by itself.
 
 **Updating:** from 1.8.0 on, the mod loader looks for a newer version when Groove starts. When there is one, open **Mods** and press **Update now**, then **Restart Groove**. You can switch the looking off in the same place.
 
@@ -103,7 +104,7 @@ See [docs/MAKING_MODS.md](docs/MAKING_MODS.md): a mod is a .zip with a `settings
 file and a folder for each part it has: `bike` (something to ride, with its `trails` inside),
 `person` (someone to be) and `splashscreens` (two pictures).
 Everything the rider needs (where to sit, how far to lean, where the hands and feet go) is in
-`settings.json`. Full examples: [examples/horse](examples/horse) (something to ride), [examples/robot](examples/robot) (a person),
+`settings.json`. Full examples: [examples/horse](examples/horse) (something to ride), [examples/car](examples/car) (a car), [examples/robot](examples/robot) (a person),
 [examples/night-ride-splash](examples/night-ride-splash) (just splash screens) and
 [examples/steering-wheel](examples/steering-wheel) (just controls). All are installed
 with the loader.

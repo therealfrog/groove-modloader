@@ -62,6 +62,7 @@ Speeds are in km/h. Angles are in degrees.
   "description": "One or two sentences for the Mods panel.",
   "loader_version": ">=1.6.0",
   "bike": { ...something to ride, see below... },
+  "car": { ...something to drive, see below... },
   "person": { ...someone to be, see below... },
   "controls": { ...another way to drive, see below... }
 }
@@ -73,6 +74,7 @@ Speeds are in km/h. Angles are in degrees.
 | `name`, `version`, `author`, `description` | no | Shown in the Mods panel. |
 | `loader_version` | no | The loader versions this mod works with, like `>=1.0.0`. |
 | `bike` | to ride something | How the model in the `bike` folder looks, moves and seats its rider. |
+| `car` | to drive something | Like `bike`, for the model in the `car` folder: wheels spin, but the rider sits and steers instead of pedalling. |
 | `person` | no | Settings for the model in the `person` folder, if it needs any. |
 | `controls` | no | Keys, buttons, pedals or a wheel that drive the bike. |
 
@@ -82,7 +84,7 @@ Splash screens need nothing here.
 
 | Field | Default | What it is |
 |---|---|---|
-| `kind` | `"bike"` | `"bike"`: wheels and pedals. `"mount"`: anything that walks (horse, dragon). |
+| `kind` | `"bike"` | `"bike"`: wheels and pedals. `"car"`: wheels, but the rider sits and steers (no pedalling). `"mount"`: anything that walks (horse, dragon). |
 | `name` | the mod's name | Shown where you pick it. |
 | `id` | `"bike"` | Its own short id. Do not change it later, or people have to pick it again. |
 | `model` | the first `.glb` or `.gltf` in `bike/` | Only if there are several: which one, like `"bike/horse.glb"`. |
@@ -93,12 +95,29 @@ Splash screens need nothing here.
 | `cel_shade` | `true` | Draw it with the game's cartoon shading (uses the model's colour texture). |
 | `light` | the game's | Where the bar light sits (`[x, y, z]`). |
 | `rider` | | Everything the rider needs, below. |
-| `wheels.nodes` | `["WheelFront", "WheelRear"]` | Names of the wheel nodes in the model. Each spins about its own X axis, so put each wheel's origin at its hub. |
+| `wheels.nodes` | `["WheelFront", "WheelRear"]` (a car finds its own) | Names of the wheel nodes in the model. Each spins about its own X axis, so put each wheel's origin at its hub. A `car` with no list spins every node whose name has "wheel", "tyre" or "tire" (but not "steer"). |
 | `wheels.radius` | `0.34` | Wheel radius in metres (sets how fast they turn). |
 | `animations` | none | The model's animations and the speeds they play at, below. |
 | `idle_animation` | none | Played while standing still. Without one the last animation slows to a stop. |
 | `stop_below_kmh` | `0.8` | Below this speed counts as standing still. |
 | `trail` | automatic | The trail it leaves, below. |
+
+### A car
+
+A car is a `bike` with `"kind": "car"`. Its wheels spin as you go, but the rider sits up and
+steers instead of pedalling. Drop the `.glb` in a `car/` folder and that is usually all:
+
+```
+car/
+  car.glb
+```
+
+Groove spins every node named "wheel", "tyre" or "tire" (a node with "steer" in its name is
+left alone, so a steering wheel does not roll); to choose them yourself, use `wheels.nodes`.
+The rider sits upright with hands together on a wheel and feet forward — set `rider.seat`,
+`rider.hand_left/right` and `rider.foot_left/right` (below) to fit your model. A car takes the
+same fields as a bike; it just starts with `lean_degrees` at `0` and no pedalling. To add a
+steering wheel you really turn, see **Controls** below — it works on a car too.
 
 ### A person
 

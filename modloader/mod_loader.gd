@@ -9,7 +9,7 @@ extends Node
 ## A mod's controls, like the Steering Wheel mod's, can ride the bike (controls.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.8.0"
+const VERSION := "1.9.0"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read

@@ -160,7 +160,8 @@ func _refresh() -> void:
 			var where: String = {"all": "every scene", "not_snow": "every scene but the snow", "snow": "the snow only"}[b.scenes]
 			var mod := _mod_of(b.mod_id)
 			var key: String = b.key
-			_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), "walks and gallops" if b.kind == "mount" else "pedals", where], loader.selected == key, func() -> void: loader.select(key))
+			var moves: String = {"mount": "walks and gallops", "car": "drives"}.get(b.kind, "pedals")
+			_choice(b.name, "%s · %s · %s" % [mod.get("name", b.mod_id), moves, where], loader.selected == key, func() -> void: loader.select(key))
 	# What rides the bike: the trainer or a mod's controls, like a steering wheel.
 	var ways: Array = loader.controls.choices()
 	if not ways.is_empty():
