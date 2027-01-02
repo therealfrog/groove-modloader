@@ -189,7 +189,7 @@ Seven things can be controlled:
   "steer_left"  "steer_right"  "gas"  "brake"  "pause"  "skip"  "talk"
 
 ("talk" is push to talk: a button to hold down while you talk to other riders,
-in a Groove that has voice chat set to Push to talk. It does what holding T does.)
+in a Groove that has voice chat set to Push to talk. It does what holding B does.)
 
 For each one, write what to press or turn. Leave "" for the ones you do not use:
 

@@ -278,7 +278,7 @@ to turn and press things. Or write the inputs yourself:
 | Field | Default | What it is |
 |---|---|---|
 | `steer_left`, `steer_right`, `gas`, `brake`, `pause`, `skip` | empty | What does it: one input or a `[ ... ]` list. There must be a `gas`, or both steers. |
-| `talk` | empty | A button to **hold while talking** to other riders: push to talk, for a Groove that has voice chat (set Voice chat to Push to talk in Groove's Settings). It does the same as holding T. A key works too, but only during a ride. |
+| `talk` | empty | A button to **hold while talking** to other riders: push to talk, for a Groove that has voice chat (set Voice chat to Push to talk in Groove's Settings). It does the same as holding B. A key works too, but only during a ride. |
 | `name`, `about` | the mod's name | Shown in the Mods panel. |
 | `device` | `""` | Part of the device's name (any case) when only that one counts; `""` for any. |
 | `setup` | `false` | `true`: the player sets it up in the Mods panel, and the actions stay empty. |

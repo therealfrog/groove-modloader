@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.11.0 (2027-01-02)
-- **Push to talk on a wheel.** Groove is getting voice chat (hold T to talk). A "controls" mod can
+- **Push to talk on a wheel.** Groove is getting voice chat (hold B to talk). A "controls" mod can
   now name a `talk` button that does the same, so your hands stay on the wheel. The Steering
   Wheel's setup asks for it as a fifth step; skip it if you don't use voice chat. On a Groove
   without voice chat it does nothing.
