@@ -46,5 +46,11 @@
     "pause": "",
     "skip": "",
     "max_watts": 200
+  },
+
+  "display": {
+    "name": "",
+    "about": "",
+    "device": ""
   }
 }

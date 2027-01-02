@@ -13,9 +13,10 @@ three have their own folder:
                   level loads.
   controls        another way to drive the bike: keys, a steering wheel, a
                   gamepad. No folder: it is just a few lines in settings.json.
-  display         (harder: you write code) a script that turns the view for
-                  a device that says where you are looking, like a head
-                  tracker. See display/PUT_YOUR_SCRIPT_HERE.txt.
+  display         (the hard one: you write code, in GDScript) a script
+                  that makes Groove work with a device that changes how the
+                  ride is shown: a head tracker, a 3D screen, a second
+                  screen, a zoom knob... See display/READ_ME_FIRST.txt.
 
 Use one part or all of them. A folder you put nothing in is skipped, so
 you can just leave it there.

@@ -107,7 +107,7 @@ static func read(dir: String, loader_version: String) -> Dictionary:
 		if not one.is_empty():
 			bikes.append(one)
 	if bikes.is_empty() and mod.splash.is_empty() and mod.controls.is_empty() and mod.display.is_empty() and mod.errors.is_empty():
-		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike, car or person folder, opening and loading pictures in the splashscreens folder, fill in \"controls\" in settings.json, or put a script in the display folder.")
+		mod.errors.append("This mod has nothing in it yet. Put a .glb model in the bike, car or person folder, opening and loading pictures in the splashscreens folder, fill in \"controls\" in settings.json, or write the display folder's script and name its device.")
 		return mod
 	var seen := {}
 	for i in bikes.size():
@@ -378,14 +378,25 @@ static func _display(src, mod: Dictionary) -> Dictionary:
 		mod.errors.append("display: the script %s is not in the mod." % script)
 		return {}
 	var text := FileAccess.get_file_as_string(path)
-	if not text.contains("func frame("):
-		mod.errors.append("display: %s needs a func frame(view, delta). That is where it moves the view." % script)
 	var device := str(src.get("device", "")).strip_edges()
-	if device == "" and not text.contains("func plugged_in("):
+	var asks := _has_func(text, "plugged_in")
+	if device == "" and not asks and not src.has("script"):
+		return {}        # the template's script, not filled in: the mod does not use this part
+	if not _has_func(text, "frame"):
+		mod.errors.append("display: %s needs a func frame(view, delta). That is where it changes what is shown." % script)
+	if device == "" and not asks:
 		mod.errors.append("display: say which device it is for. Write part of its name as \"device\" in settings.json, or give %s a func plugged_in(view) that answers true or false." % script)
 	var called := str(src.get("name", "")).strip_edges()
 	return {"key": mod.id + "/display", "name": called if called != "" else mod.name, "about": str(src.get("about", mod.description)),
 		"script": path, "device": device, "sum": text.sha256_text(), "folder": mod.dir, "mod_id": mod.id}
+
+
+## Does this GDScript have a function of that name? (Not one that is commented out.)
+static func _has_func(text: String, called: String) -> bool:
+	for line in text.split("\n"):
+		if line.begins_with("func %s(" % called) or line.begins_with("static func %s(" % called):
+			return true
+	return false
 
 
 static func _input(text: String, device: String) -> Dictionary:
