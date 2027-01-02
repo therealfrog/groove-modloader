@@ -13,13 +13,14 @@ extends RefCounted
 
 
 # A ride begins and your device is there (or it is plugged in during a ride).
-# Get things ready here: make what you need, remember where "straight ahead" is.
+# Get things ready here: whatever it takes to put the ride's picture on your device.
 func start(view) -> void:
 	pass
 
 
 # Every frame of the ride, while your device is there. The game has just set
-# the camera up for this frame. Read your device, then change what is shown.
+# the camera up for this frame. Keep your device's picture right: if it is worn,
+# this is where the view follows it.
 # "delta" is how many seconds went by since the last frame.
 func frame(view, delta: float) -> void:
 	pass

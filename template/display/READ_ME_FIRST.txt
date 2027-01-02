@@ -6,17 +6,19 @@ you fill in "device" in settings.json.
 
 WHAT IT IS FOR
 
-Making Groove work with a device that changes HOW THE RIDE IS SHOWN. What
-that means is up to you and your device. Some ideas:
+Showing Groove ON ANOTHER DEVICE than the normal screen. Normally the ride is
+drawn flat on the monitor. Your script gets the ride's picture onto
+something else, in the way that device needs it. Some devices:
 
-  - a head tracker: the view turns when the player's head turns
-  - a 3D screen or 3D glasses: the ride drawn twice, once for each eye
-  - a second screen, or a very wide one: another camera looking sideways
-  - a knob, slider or pedal that zooms, or lifts the camera up high
-  - a phone strapped to the handlebars that tilts the view when you lean
+  - a headset you wear, where turning your head looks around
+  - a 3D TV, 3D monitor or 3D glasses (they want one picture for each eye)
+  - a second monitor, a projector or a TV next to the first screen
+  - three screens side by side, or one very wide curved one
+  - a phone or tablet used as a screen
 
-It does not have to be about looking left and right. Anything the camera or
-the picture can do, your script can make a device do.
+The game stays the same game. Your script is about WHERE it is shown, and
+what that device needs: its own picture, two pictures, a picture that
+follows the player's head.
 
 WHAT LANGUAGE
 
@@ -42,10 +44,11 @@ HOW IT WORKS
 
 WHAT YOUR SCRIPT GETS
 
-Every function is handed "view". It has the game's camera (view.camera) and
-short ways to use it, like view.look(), view.move() and view.zoom(), and ways
-to read your device, like view.axis() and view.button(). What you change in
-frame() lasts one frame, so say what you want every frame.
+Every function is handed "view". It has the ride's picture (view.viewport)
+and the game's camera (view.camera), short ways to point the camera for a
+device that is worn, like view.look(), and ways to read what a device sends,
+like view.axis() and view.button(). What you change on the camera in frame()
+lasts one frame, so say what you want every frame.
 
 The whole list, what each one does, and hints for each kind of device are in
 docs/MAKING_MODS.md on the mod loader's GitHub page, under "Display devices".

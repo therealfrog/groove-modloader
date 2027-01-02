@@ -303,17 +303,18 @@ How they behave:
 
 ## Display devices (you write code)
 
-This part is different from all the others: **you write a script**. It is for a device that changes
-**how the ride is shown**. What that means is up to you and the device:
+This part is different from all the others: **you write a script**. It is for showing Groove **on
+another device** than the normal screen. Normally the ride is drawn flat on the monitor; your
+script gets the ride's picture onto something else, in the way that device needs it:
 
-- a head tracker: the view turns when the player's head turns
-- a 3D screen or 3D glasses: the ride drawn twice, once for each eye
-- a second screen, or a very wide one: another camera looking sideways
-- a knob, slider or pedal that zooms, or lifts the camera up high
-- a phone on the handlebars that tilts the view when you lean
+- a headset you wear, where turning your head looks around
+- a 3D TV, 3D monitor or 3D glasses (they want one picture for each eye)
+- a second monitor, a projector or a TV next to the first screen
+- three screens side by side, or one very wide curved one
+- a phone or tablet used as a screen
 
-It does not have to be about looking around. Anything the camera or the picture can do, your script
-can make a device do. There is no example mod, and this page gives the pieces and some hints, not
+The game stays the same game. The script is about where it is shown, and what that device needs:
+its own picture, two pictures, a picture that follows the player's head. There is no example mod, and this page gives the pieces and some hints, not
 finished code: working it out for your device is the job.
 
 ### The language
@@ -332,7 +333,7 @@ from, `display/device.gd`, with these functions, empty:
 | Function | When the mod loader calls it |
 |---|---|
 | `start(view)` | A ride begins with the device plugged in, or it is plugged in during a ride. Get things ready. |
-| `frame(view, delta)` | Every frame after that. The game has just set the camera up; read the device and change what is shown. `delta` is the seconds since the last frame. **You must have this one.** |
+| `frame(view, delta)` | Every frame after that. The game has just set the camera up; keep the device's picture right (for a worn one, this is where the view follows the head). `delta` is the seconds since the last frame. **You must have this one.** |
 | `stop(view)` | The ride ends, or the device is pulled out. Remove what you made. The game's own camera comes back by itself. |
 | `plugged_in(view) -> bool` | Only if you write it: asked about once a second, "is your device there?". For a device that is not a game controller. |
 
@@ -373,7 +374,7 @@ the camera up again every frame. So say what you want every frame; do not add to
 | `view.speed()` | How fast the bike goes, in metres a second. |
 | `view.say("text")` | Write a line in the mod loader's log. |
 | `view.camera` | The game's [Camera3D](https://docs.godotengine.org/en/stable/classes/class_camera3d.html) itself. |
-| `view.viewport` | The [SubViewport](https://docs.godotengine.org/en/stable/classes/class_subviewport.html) the ride is drawn into. |
+| `view.viewport` | The [SubViewport](https://docs.godotengine.org/en/stable/classes/class_subviewport.html) the ride is drawn into. Its `get_texture()` is the ride's picture, to show anywhere. |
 | `view.scene` | The ride: a Control on the screen. What you add to it is drawn over the ride's picture and under the game's buttons and numbers. |
 | `view.rider` | The rider and bike. |
 | `view.folder` | Your mod's folder, to load your other files from. |
@@ -386,26 +387,30 @@ The script can start with `extends RefCounted`, or `extends Node` if it wants Go
 
 ### Hints, by kind of device
 
-**Find out what your device sends first.** In `frame`, write every axis to the log with `view.say`,
-move the device, and read the log. That tells you which axis is which and how far each goes.
+First work out two things about your device: **how a picture gets onto it**, and **whether it
+sends anything back** (a worn one says which way the head is turned).
 
-- **It shows up as a game controller** (the Mods panel lists it): `view.axis` and `view.button` are
-  all you need to read it. Many devices that do not show up can be made to: the free program
-  [opentrack](https://github.com/opentrack/opentrack) passes head trackers, phones and webcams on as
-  a joystick.
-- **It talks over the network or a cable Godot does not know**: Godot has
-  [PacketPeerUDP](https://docs.godotengine.org/en/stable/classes/class_packetpeerudp.html) for the
-  network. Open it in `start`, read what has arrived in `frame`, close it in `stop`, and write
-  `plugged_in` to answer whether anything arrived lately.
-- **The view follows the device** (a head tracker): turn what the device sends into degrees and
-  give them to `view.look`. Think about which way is "straight ahead", and about smoothing: a
-  shaky device makes a shaky view.
-- **The ride drawn twice** (3D screens and glasses, a second screen): the game draws into one
-  SubViewport. A script can make a second one that shows the same world (`world_3d`), put its own
-  Camera3D in it that copies the game's camera each frame and sits a little to one side, and put
-  both pictures on the screen by adding to `view.scene`. Drawing the ride twice costs speed.
+- **Another screen** (a second monitor, a projector, a TV): to the computer it is one more screen.
+  Godot's [DisplayServer](https://docs.godotengine.org/en/stable/classes/class_displayserver.html)
+  says how many there are, and a [Window](https://docs.godotengine.org/en/stable/classes/class_window.html)
+  can be put on any of them. The ride's picture can be shown in it. `plugged_in` can answer
+  whether that screen is there.
+- **A 3D screen or 3D glasses**: they want two pictures, one for each eye, usually side by side.
+  The game draws into one SubViewport. A script can make a second one that shows the same world
+  (`world_3d`), with its own Camera3D that copies the game's camera each frame and sits an eye's
+  width to one side, and put both pictures on the screen by adding to `view.scene`.
+- **Several screens around you**: the same idea with more cameras, each turned to face its screen.
+- **A worn device that knows where the head points**: turn what it sends into degrees and give
+  them to `view.look` each frame. To find out what it sends, write every axis to the log with
+  `view.say`, move it, and read the log. If the Mods panel lists the device, `view.axis` and
+  `view.button` read it. If it talks over the network instead, Godot has
+  [PacketPeerUDP](https://docs.godotengine.org/en/stable/classes/class_packetpeerudp.html): open
+  it in `start`, read in `frame`, close in `stop`, and let `plugged_in` answer whether anything
+  arrived lately.
 - **VR headsets**: Godot does these through [OpenXR](https://docs.godotengine.org/en/stable/tutorials/xr/index.html),
   which Groove does not switch on. Nobody has tried one with this. If you do, that page is where to start.
+
+Drawing the ride more than once costs speed.
 
 ### Good to know
 

@@ -2,8 +2,8 @@
 
 ## 1.10.0 (2027-01-01)
 - **Display devices, for mod makers who code.** A mod can bring a script (in GDScript) in a `display`
-  folder that makes Groove work with a device that changes how the ride is shown: a head tracker,
-  a 3D screen, a second screen, a zoom knob. The mod loader calls it every frame of a ride while the
+  folder that shows Groove on another device than the normal screen: a headset, a 3D TV, a second
+  screen, a projector. The mod loader calls it every frame of a ride while the
   device is plugged in, and hands it the camera, the picture and the device's axes and buttons
   (docs/MAKING_MODS.md, "Display devices"). The template has a script to start from; no example mod.
 - The player picks it under **Show on** in the Mods panel, which warns that it is code. A script
