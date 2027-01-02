@@ -10,7 +10,7 @@ extends Node
 ## A mod's display script can move the view for a device that is plugged in (display.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.10.0"
+const VERSION := "1.10.1"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read
@@ -93,6 +93,7 @@ func competition_reasons() -> PackedStringArray:
 ## start; with none, on plain dark blue. (Never the Godot logo.)
 const BOOT_PICTURE := "user://mod_loader_boot_splash.png"
 var _boot_source := ""
+const XR_ON := "openxr/enabled=true"
 const BOOT_COLOUR := "boot_splash/bg_color=Color(0, 0.047, 0.094, 1)"
 
 func _sync_boot_splash() -> void:
@@ -121,6 +122,9 @@ func _sync_boot_splash() -> void:
 		if source != "":
 			want = PackedStringArray(["[application]", "boot_splash/show_image=true", 'boot_splash/image="%s"' % boot,
 				"boot_splash/fullsize=true", "boot_splash/stretch_mode=4", BOOT_COLOUR, ""])
+	# A picked display that is for a VR headset: Godot starts its VR part (OpenXR) only with the game.
+	if display != null and display.wants_openxr():
+		want.append_array(PackedStringArray(["[xr]", XR_ON, "shaders/enabled=true", "openxr/startup_alert=false", ""]))
 	var text := FileAccess.get_file_as_string(cfg)
 	var crlf := char(13) + nl
 	var eol := crlf if text.contains(crlf) else nl
@@ -148,7 +152,10 @@ func _sync_boot_splash() -> void:
 		log_line("Could not update %s for the splash picture." % cfg)
 		return
 	f.store_string(fresh)
-	log_line("Opening picture %s; the game opens with it from the next start." % ("set to " + source if source != "" else "removed"))
+	if text.contains(XR_ON) != fresh.contains(XR_ON):
+		log_line("VR (OpenXR) is switched %s from the next start of the game." % ("on" if fresh.contains(XR_ON) else "off"))
+	else:
+		log_line("Opening picture %s; the game opens with it from the next start." % ("set to " + source if source != "" else "removed"))
 
 
 ## The game keeps what mods added, with calls back into these scripts: let go of it
@@ -320,6 +327,7 @@ func pick_controls(key: String) -> void:
 func pick_display(key: String) -> void:
 	display.pick(key)
 	_save_settings()
+	_sync_boot_splash()
 	selection_changed.emit()
 
 

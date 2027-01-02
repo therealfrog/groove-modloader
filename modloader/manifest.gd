@@ -344,9 +344,10 @@ static func _controls(src, mod: Dictionary) -> Dictionary:
 ## {} when it is none of these.
 ## A mod's "display": a script of the mod's own that moves the view for a device
 ## that is plugged in, like a head tracker (display.gd). {key, name, about, script,
-## device, sum, folder, mod_id}, or {} when the mod has none. The script is the
+## device, openxr, sum, folder, mod_id}, or {} when the mod has none. "openxr": true has Godot
+## start its VR part (OpenXR) with the game, from the start after the mod is picked. The script is the
 ## first .gd in the mod's display folder, unless "script" names another.
-const DISPLAY_KEYS := ["name", "about", "script", "device"]
+const DISPLAY_KEYS := ["name", "about", "script", "device", "openxr"]
 
 static func _display(src, mod: Dictionary) -> Dictionary:
 	var found := PackedStringArray()
@@ -386,8 +387,10 @@ static func _display(src, mod: Dictionary) -> Dictionary:
 		mod.errors.append("display: %s needs a func frame(view, delta). That is where it changes what is shown." % script)
 	if device == "" and not asks:
 		mod.errors.append("display: say which device it is for. Write part of its name as \"device\" in settings.json, or give %s a func plugged_in(view) that answers true or false." % script)
+	if src.has("openxr") and typeof(src.openxr) != TYPE_BOOL:
+		mod.errors.append("display: \"openxr\" must be true or false (no quotes).")
 	var called := str(src.get("name", "")).strip_edges()
-	return {"key": mod.id + "/display", "name": called if called != "" else mod.name, "about": str(src.get("about", mod.description)),
+	return {"key": mod.id + "/display", "openxr": src.get("openxr", false) == true, "name": called if called != "" else mod.name, "about": str(src.get("about", mod.description)),
 		"script": path, "device": device, "sum": text.sha256_text(), "folder": mod.dir, "mod_id": mod.id}
 
 

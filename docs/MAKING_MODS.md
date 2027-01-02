@@ -352,6 +352,7 @@ from, `display/device.gd`, with these functions, empty:
 | `device` | Part of the device's name, as the Mods panel lists it after "Plugged in:" under *Show on*. The script only runs while a device with that in its name is plugged in. Capitals do not matter. |
 | `script` | Which script, like `"display/my_screen.gd"`. Without it: the first `.gd` in the `display` folder. |
 | `name`, `about` | What the Mods panel shows. Without them: the mod's own name and description. |
+| `openxr` | `true` for a VR headset: Godot starts its VR part (OpenXR) with the game, from the next start after the player picks the mod. Godot can only start it then. |
 
 A mod needs `device` or a `plugged_in` function. With neither, the loader takes the `display` folder
 as not used (that is how the template starts out).
@@ -407,8 +408,9 @@ sends anything back** (a worn one says which way the head is turned).
   [PacketPeerUDP](https://docs.godotengine.org/en/stable/classes/class_packetpeerudp.html): open
   it in `start`, read in `frame`, close in `stop`, and let `plugged_in` answer whether anything
   arrived lately.
-- **VR headsets**: Godot does these through [OpenXR](https://docs.godotengine.org/en/stable/tutorials/xr/index.html),
-  which Groove does not switch on. Nobody has tried one with this. If you do, that page is where to start.
+- **VR headsets**: Godot does these through [OpenXR](https://docs.godotengine.org/en/stable/tutorials/xr/index.html).
+  `"openxr": true` in the settings switches it on. This one has a walk-through, because it is the
+  hardest: [VR_QUEST_2.md](VR_QUEST_2.md). Nobody has tried it with a real headset yet.
 
 Drawing the ride more than once costs speed.
 

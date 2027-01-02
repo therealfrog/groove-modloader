@@ -97,8 +97,15 @@ func refresh() -> void:
 	loader.log_line("%s's display script is ready; it starts on a ride, when its device is plugged in." % d.name)
 
 
+## Does the picked display need Godot's VR part (OpenXR) started with the game?
+func wants_openxr() -> bool:
+	return current().get("openxr", false) == true
+
+
 ## A line for the Mods panel about the picked display.
 func status() -> String:
+	if state != "off" and state != "broken" and wants_openxr() and not ProjectSettings.get_setting("xr/openxr/enabled", false):
+		return "Close Groove and start it again to switch VR on"
 	match state:
 		"on": return "Showing the ride now"
 		"waiting": return "Device plugged in; starts on the next ride" if _plugged else "Waiting for its device to be plugged in"
