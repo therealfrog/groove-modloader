@@ -4,7 +4,7 @@
 - **VR headsets can be tried.** A display mod can say `"openxr": true`: when the player picks it,
   the mod loader has Godot start its VR part (OpenXR) from the next start of the game, and switches
   it off again when the mod is unpicked. Without a headset the game is the normal game.
-- A walk-through for coding a Quest 2 mod: docs/VR_QUEST_2.md. Not tried with a real headset yet.
+- Not tried with a real headset yet.
 
 ## 1.10.0 (2027-01-01)
 - **Display devices, for mod makers who code.** A mod can bring a script (in GDScript) in a `display`

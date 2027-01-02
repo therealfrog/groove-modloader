@@ -409,8 +409,8 @@ sends anything back** (a worn one says which way the head is turned).
   it in `start`, read in `frame`, close in `stop`, and let `plugged_in` answer whether anything
   arrived lately.
 - **VR headsets**: Godot does these through [OpenXR](https://docs.godotengine.org/en/stable/tutorials/xr/index.html).
-  `"openxr": true` in the settings switches it on. This one has a walk-through, because it is the
-  hardest: [VR_QUEST_2.md](VR_QUEST_2.md). Nobody has tried it with a real headset yet.
+  `"openxr": true` in the settings switches it on, and Godot's page says what a script needs from
+  there: an XRInterface, an XROrigin3D and an XRCamera3D. Nobody has tried it with a real headset yet.
 
 Drawing the ride more than once costs speed.
 
