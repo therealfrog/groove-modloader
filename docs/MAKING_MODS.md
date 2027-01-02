@@ -270,6 +270,7 @@ to turn and press things. Or write the inputs yourself:
   "brake": "axis 3 from 1 to -1",
   "pause": "button 9",
   "skip": "button 5",
+  "talk": "button 4",
   "max_watts": 200
 }
 ```
@@ -277,9 +278,10 @@ to turn and press things. Or write the inputs yourself:
 | Field | Default | What it is |
 |---|---|---|
 | `steer_left`, `steer_right`, `gas`, `brake`, `pause`, `skip` | empty | What does it: one input or a `[ ... ]` list. There must be a `gas`, or both steers. |
+| `talk` | empty | A button to **hold while talking** to other riders: push to talk, for a Groove that has voice chat (set Voice chat to Push to talk in Groove's Settings). It does the same as holding T. A key works too, but only during a ride. |
 | `name`, `about` | the mod's name | Shown in the Mods panel. |
 | `device` | `""` | Part of the device's name (any case) when only that one counts; `""` for any. |
-| `setup` | `false` | `true`: the player sets it up in the Mods panel, and the six actions stay empty. |
+| `setup` | `false` | `true`: the player sets it up in the Mods panel, and the actions stay empty. |
 | `max_watts` | `200` | Watts with the gas all the way down, 50 to 200. **200 is a hard limit: a mod that asks for more does not load.** |
 
 An input is `"key W"`, `"button 5"`, `"axis 2"` (0 let go, 1 all the way) or

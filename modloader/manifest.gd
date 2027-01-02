@@ -290,7 +290,7 @@ static func _bike(src, i: int, mod: Dictionary) -> Dictionary:
 
 ## The most watts a mod's gas may make. A mod that asks for more does not load.
 const MAX_WATTS := 200
-const ACTIONS := ["steer_left", "steer_right", "gas", "brake", "pause", "skip"]
+const ACTIONS := ["steer_left", "steer_right", "gas", "brake", "pause", "skip", "talk"]
 const INPUT_HELP := "write \"key W\", \"button 5\", \"axis 2\" or \"axis 2 from 1 to -1\""
 
 ## A mod's "controls": another device that rides the bike. {key, name, about,

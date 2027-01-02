@@ -3,8 +3,8 @@ extends Node
 ## part describes, like the Steering Wheel mod that comes with the loader. Without
 ## such a mod there is nothing to pick, and this does nothing.
 ##
-## Six things can be done: steer_left, steer_right, gas and brake (0 to 1 each),
-## pause and skip (pressed). Each has a list of inputs, and an input is a
+## Seven things can be done: steer_left, steer_right, gas and brake (0 to 1 each),
+## pause and skip (pressed), and talk (held: push to talk, in a Groove with voice chat). Each has a list of inputs, and an input is a
 ## Dictionary: {"key": keycode}, {"button": n} or {"axis": n, "from": released,
 ## "to": pressed}, the last two with "device" (part of the device's name; "" for any).
 ##
@@ -16,6 +16,7 @@ signal setup_changed             ## the setup moved on a step, or ended
 
 const ANALOG := ["steer_left", "steer_right", "gas", "brake"]
 const PRESSED := ["pause", "skip"]
+const HELD := "talk"             ## held down to talk to the group (Groove's voice chat, set to Push to talk)
 const REACH := 1.2               ## metres either side of the trail's middle that can be ridden
 const REACH_NARROW := 0.45       ## on a real mountain path
 const GLIDE := 1.4               ## m/s across the trail, at most
@@ -50,6 +51,7 @@ var _trainer: Node               ## ours, while it is the game's trainer
 var _keys := {}                  ## keycode -> true while held
 var _axes := {}                  ## "device name|axis" -> value, once it has moved
 var _buttons := {}               ## "device name|button" -> true while held
+var _talking := false            ## the talk button is down, as the game was last told
 var _value := {}                 ## action -> 0..1, eased
 var _drift := 0.0                ## metres a second to the right
 
@@ -190,6 +192,7 @@ func _process(delta: float) -> void:
 		_home_button()
 	if is_instance_valid(any_ride) and any_ride.is_inside_tree():
 		_show_others(any_ride._scene if "_scene" in any_ride else null, delta)
+	_talk()
 	if screen == null or not is_instance_valid(screen):
 		return
 	var map := inputs()
@@ -392,6 +395,25 @@ func _on_key(event: InputEventKey) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Push to talk from the controller: tell the game's voice chat while the button is down.
+## A Groove without voice chat has no "Talk", and nothing happens.
+func _talk() -> void:
+	var talk := get_node_or_null("/root/Talk")
+	if talk == null or not talk.has_method("hold"):
+		return
+	var down := false
+	if picked != "" and _setup_step < 0:
+		for i: Dictionary in inputs().get(HELD, []):
+			if i.has("button"):
+				for id: String in _buttons:
+					down = down or (id.get_slice("|", 1) == str(i.button) and _matches(i.device, id.get_slice("|", 0)))
+			elif i.has("key"):
+				down = down or _keys.has(i.key)
+	if down != _talking:
+		_talking = down
+		talk.hold("controls", down)
+
+
 func _press(what: Dictionary) -> void:
 	if screen == null or not is_instance_valid(screen) or screen._side.is_open():
 		return
@@ -456,12 +478,13 @@ func _let_go() -> void:
 # Every make numbers its axes differently, and pedals rest at either end or in the
 # middle: rather than guess, watch which one moves while the rider is asked to use it.
 
-const STEPS := ["steer", "gas", "brake", "pause"]
+const STEPS := ["steer", "gas", "brake", "pause", "talk"]
 const ASK := {
 	"steer": "Turn the wheel to the LEFT, as far as a hard turn should be, and hold it there.",
 	"gas": "Let go of the wheel. Press the GAS pedal all the way down, then let it go.",
 	"brake": "Press the BRAKE pedal all the way down, then let it go.",
-	"pause": "Press the button on the wheel that should pause the ride."}
+	"pause": "Press the button on the wheel that should pause the ride.",
+	"talk": "Press the button to HOLD while you talk to other riders (voice chat, push to talk). Not using voice chat? Skip this."}
 const HOLD := 0.8                ## seconds it has to stay still
 
 var _setup_step := -1
@@ -535,7 +558,7 @@ func _setup_button(device: String, button: int) -> void:
 func _setup_wait(delta: float) -> void:
 	_still += delta
 	var step: String = STEPS[_setup_step]
-	if step == "pause" or _still < HOLD:
+	if step == "pause" or step == HELD or _still < HOLD:
 		return
 	var best := {}
 	for s: Dictionary in _seen.values():
