@@ -1,7 +1,7 @@
 {
   "id": "therealfrog.horse",
   "name": "Horse",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "author": "TheRealFrog",
   "description": "Ride a saddled horse instead of a bike. It walks when you go slow, gallops when you go fast and leaves hoofprints.",
   "loader_version": ">=1.5.0",
@@ -23,7 +23,7 @@
     },
     "animations": [
       { "name": "Walk", "from_kmh": 0, "move_speed": 0.1692 },
-      { "name": "Gallop", "from_kmh": 6, "move_speed": 0.649 }
+      { "name": "Gallop", "from_kmh": 10, "move_speed": 0.649 }
     ],
     "stop_below_kmh": 0.8
   }

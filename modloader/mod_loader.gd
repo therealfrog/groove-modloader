@@ -10,7 +10,7 @@ extends Node
 ## A mod's display script can move the view for a device that is plugged in (display.gd).
 ## It changes no file of the game: uninstalling removes it completely.
 
-const VERSION := "1.10.1"
+const VERSION := "1.10.2"
 const SETTINGS := "user://mod_loader.cfg"
 const LOG := "user://mod_loader.log"
 const ZIP_CACHE := "user://mod_loader_zips"   ## zipped mods are unpacked here to be read

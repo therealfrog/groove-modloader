@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.2 (2027-01-01)
+- **Hoofprints on steep real-map climbs.** On a route from a map the game lays the trail a few
+  centimetres over the ground, and stamps were laid under it. They are now laid over it, as high as
+  the game's own tyre track.
+- **The Horse walks up steep hills** (Horse 1.3.1). It galloped from 6 km/h, so on a long climb it
+  did a slow-motion gallop with its front hooves in the air and left a print only now and then. It
+  now walks up to 10 km/h.
+- A gait that is playing is kept until the speed is well under where it starts, so a speed that
+  hovers there does not flip between walk and gallop.
+- Ready for the game's first person that shows your own body: a mod's ride and a mod's person show
+  there too, seen from the rider's eyes (needs a Groove with that view).
+
 ## 1.10.1 (2027-01-01)
 - **VR headsets can be tried.** A display mod can say `"openxr": true`: when the player picks it,
   the mod loader has Godot start its VR part (OpenXR) from the next start of the game, and switches

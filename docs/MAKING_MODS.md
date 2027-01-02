@@ -173,7 +173,7 @@ The bones it needs (`_l` left, `_r` right): `pelvis`, `head`, `upperarm_l`, `low
 ```json
 "animations": [
   { "name": "Walk",   "from_kmh": 0, "move_speed": 0.1692 },
-  { "name": "Gallop", "from_kmh": 6, "move_speed": 0.649 }
+  { "name": "Gallop", "from_kmh": 10, "move_speed": 0.649 }
 ]
 ```
 
@@ -184,7 +184,9 @@ it into km/h with the model's scale. Without either, it reads `move_speed` from 
 model file's glTF extras on that animation, if there is one.
 
 The loader plays the animation with the highest `from_kmh` at or below the current speed,
-blending between them. At `normal_kmh` the animation plays at its own pace; faster riding
+blending between them (one that is playing is kept until the speed is 15% under its `from_kmh`,
+so they do not flip back and forth). Steep climbs are slow, often 5 to 9 km/h: a fast animation
+that starts below that plays in slow motion there. At `normal_kmh` the animation plays at its own pace; faster riding
 plays it faster, slower riding slower, so hooves keep up with the ground. Animations loop.
 The names are the model's animation names (any upper/lower case).
 

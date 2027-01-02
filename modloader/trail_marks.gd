@@ -49,7 +49,10 @@ void fragment() {
 ## One stamp centred on `at` (global), the picture's top pointing along
 ## `forward`, `size` = (width, length) in metres. `height_fn(x, z)` gives the
 ## ground height, so each corner hugs the slope; without one the stamp is flat.
-func stamp(at: Vector3, forward: Vector3, size: Vector2, height_fn: Callable) -> void:
+## `lift` is how far over that height to lay it: on a real-map route the game lays
+## the trail itself a few centimetres over the ground, and a stamp under it would
+## stay hidden until that piece of trail had moved on.
+func stamp(at: Vector3, forward: Vector3, size: Vector2, height_fn: Callable, lift := LIFT) -> void:
 	var f := Vector3(forward.x, 0.0, forward.z).normalized()
 	if f.length() < 0.5:
 		f = Vector3.BACK
@@ -58,7 +61,7 @@ func stamp(at: Vector3, forward: Vector3, size: Vector2, height_fn: Callable) ->
 	for c in [f * 0.5 * size.y - r * 0.5 * size.x, f * 0.5 * size.y + r * 0.5 * size.x,
 			-f * 0.5 * size.y + r * 0.5 * size.x, -f * 0.5 * size.y - r * 0.5 * size.x]:
 		var p: Vector3 = at + c
-		p.y = (float(height_fn.call(p.x, p.z)) if height_fn.is_valid() else at.y) + LIFT
+		p.y = (float(height_fn.call(p.x, p.z)) if height_fn.is_valid() else at.y) + maxf(lift, LIFT)
 		corners.append(p)
 	_stamps.append(corners)
 	if _stamps.size() > max_marks:

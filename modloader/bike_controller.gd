@@ -290,7 +290,12 @@ func _stamp(at_local: Vector3, foot: Dictionary) -> void:
 	var height_fn := Callable()
 	if _ride and _ride.get("terrain") != null and _ride.terrain.has_method("surface"):
 		height_fn = Callable(_ride.terrain, "surface")
-	_marks.call("stamp", at, forward, t.size, height_fn)
+	# As high as the game lays its own tyre track (over the trail, where the trail is laid
+	# over the ground), and a little more so a stamp wins against that track too.
+	var lift := 0.02
+	if _ride and _ride.has_method("track_lift"):
+		lift = float(_ride.call("track_lift")) + 0.01
+	_marks.call("stamp", at, forward, t.size, height_fn, lift)
 	if not foot.dust.is_empty():
 		var d: CPUParticles3D = foot.dust[foot.next]
 		foot.next = (foot.next + 1) % foot.dust.size()
@@ -323,7 +328,10 @@ func _animate(delta: float) -> void:
 		return
 	var pick: Dictionary = bike.animations[0]
 	for a in bike.animations:
-		if _kmh >= a.from_kmh:
+		# The one playing is kept until the speed is well under where it starts, so a speed
+		# that hovers there (a long climb) does not flip between two gaits.
+		var from: float = a.from_kmh * (0.85 if a.name == _player.current_animation else 1.0)
+		if _kmh >= from:
 			pick = a
 	_switch(pick.name, clampf(_kmh / pick.normal_kmh, 0.2, 8.0))   # feet keep pace with the ground
 	var len := _player.current_animation_length
